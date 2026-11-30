@@ -1,6 +1,6 @@
 # ASCII Field
 
-Published at https://nullobject.systems/ascii-field/ as an artist-facing spatial typography instrument.
+A standalone workspace for experimental spatial typography, hosted at https://nullobject.systems/ascii-field/.
 
 Serve the repository root over HTTP to preview. No installation, build, server code, secrets, or environment variables are needed in production. Assets, Three.js, fonts, and their licenses are included alongside the application. Media import and processing stay in each visitor's browser; imported files are not uploaded.
 

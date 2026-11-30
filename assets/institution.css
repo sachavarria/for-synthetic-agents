@@ -14,11 +14,3 @@ main{max-width:1720px;padding:0 48px;margin:auto}.environment-heading{display:fl
 .research-observation{display:grid;grid-template-columns:1fr 1.7fr;gap:64px;border-top:1px solid var(--line);padding:48px 0 65px;align-items:start}.observation-heading h2{font-size:34px;font-weight:400;line-height:1.12;letter-spacing:-.045em;margin:24px 0}.observation-heading p{font-size:15px;color:var(--muted);max-width:37ch;margin-bottom:25px}.observation-heading>a{font-size:13px}.research-observation figure>a{display:block}.research-observation figure img{width:100%;height:auto}.research-observation figcaption{display:flex;justify-content:space-between;gap:20px;font-size:11px;color:var(--muted);margin-top:13px}.research-observation figcaption a{color:#172422}.portal-h9 .portal-image{aspect-ratio:1.44}
 @media(max-width:1100px){.research-observation{gap:35px}.observation-heading h2{font-size:30px}}
 @media(max-width:760px){.research-observation{grid-template-columns:1fr;gap:28px;padding:35px 0 45px}.observation-heading h2{font-size:32px}.observation-heading p{max-width:none}.research-observation figcaption{font-size:10px}.mobile-program-access>div{grid-template-columns:1fr auto;gap:14px}.mobile-program-access a{font-size:11px}}
-
-/* Artist-facing instrument access. */
-.artist-instrument{display:grid;grid-template-columns:1fr 2fr;gap:40px;padding:38px 0;margin-top:36px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.artist-instrument h2{font-size:32px;line-height:1.1;letter-spacing:-.04em;font-weight:400;margin:14px 0 0}
-.artist-instrument p{font-size:17px;line-height:1.6;max-width:56ch;margin:0 0 22px}
-.instrument-open{display:inline-block;border:1px solid #53645c;padding:12px 18px;font-size:14px}
-.instrument-note{display:block;font-size:12px;color:var(--muted);margin-top:13px}
-@media(max-width:760px){.artist-instrument{grid-template-columns:1fr;gap:24px;padding:30px 0;margin-top:30px}.artist-instrument p{font-size:16px}}
