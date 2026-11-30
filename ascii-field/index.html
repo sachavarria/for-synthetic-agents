@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="canonical" href="https://nullobject.systems/ascii-field/" />
+    <meta name="theme-color" content="#111413" />
+    <meta
+      name="description"
+      content="An experimental workspace for characters in three-dimensional space."
+    />
+    <title>ASCII Field — NULL</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23111413'/%3E%3Ctext x='4' y='24' fill='%23d5ed98' font-size='25' font-family='monospace'%3E*%3C/text%3E%3C/svg%3E"
+    />
+    <link
+      rel="preload"
+      href="fonts/SpaceGrotesk.ttf"
+      as="font"
+      type="font/ttf"
+      crossorigin
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./vendor/three.module.js",
+          "three/addons/": "./vendor/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <a class="brand-icon" href="/" aria-label="NULL home" title="NULL home">Ø</a
+        ><span>ASCII FIELD</span><span class="divider"></span
+        ><span class="subbrand">Spatial instrument</span>
+      </div>
+      <div class="header-actions">
+        <span class="local-label">BROWSER WORKSPACE</span
+        ><button id="help" class="icon-btn" aria-label="Keyboard shortcuts">
+          ?</button
+        ><button id="export" class="primary">
+          Export
+          <svg viewBox="0 0 20 20">
+            <path d="M10 12V3m-3 3 3-3 3 3M4 11v5h12v-5" />
+          </svg>
+        </button>
+      </div>
+    </header>
+    <div class="workspace">
+      <aside id="inspector">
+        <div class="panel-heading">
+          <span>FIELD PARAMETERS</span
+          ><button id="reset" class="text-btn" title="Reset all parameters">
+            Reset
+          </button>
+        </div>
+        <section>
+          <h2>Source <span class="section-note">01</span></h2>
+          <div class="segmented">
+            <button id="generated-tab" class="active">Generated</button
+            ><button id="media-tab">Imported media</button>
+          </div>
+          <label class="select-label" for="shape">Geometry</label
+          ><select id="shape">
+            <option value="wave">Wave field</option>
+            <option value="torus">Torus</option>
+            <option value="sphere">Sphere</option>
+            <option value="lattice">Cubic lattice</option></select
+          ><button id="import" class="import-box">
+            <span class="import-plus">+</span
+            ><span
+              >Import image or video<small
+                >Choose a file or drop it here</small
+              ></span
+            ><svg viewBox="0 0 20 20">
+              <path d="M4 7V4h12v12H4v-3m-2-3h9m-3-3 3 3-3 3" />
+            </svg></button
+          ><input id="file" type="file" accept="image/*,video/*" hidden />
+          <div id="media-info" hidden>
+            <span id="filename"></span
+            ><button id="remove-media" class="text-btn">Remove</button>
+          </div>
+          <p class="micro">Your media stays in this browser.</p>
+        </section>
+        <section>
+          <h2>Characters <span class="section-note">02</span></h2>
+          <label class="select-label" for="charset">Character set</label
+          ><select id="charset">
+            <option value="classic">Classic</option></select
+          ><input
+            id="custom-chars"
+            aria-label="Custom character set ordered from dark to light"
+            placeholder="Characters, dark to light"
+            maxlength="64"
+            hidden
+          />
+          <div
+            id="charset-preview"
+            class="charset-preview"
+            role="group"
+            aria-label="Character set preview"
+          ></div>
+          <p id="charset-note" class="charset-note"></p>
+          <label class="check-row"
+            ><input id="mix-enabled" type="checkbox" /> Mix a second
+            palette</label
+          >
+          <div id="mix-options" hidden>
+            <label class="select-label" for="mix-charset">Second palette</label>
+            <select id="mix-charset"></select>
+            <div id="mix-controls"></div>
+            <label class="check-row"
+              ><input id="shift-enabled" type="checkbox" checked /> Shift
+              palettes over time</label
+            >
+          </div>
+          <div id="character-controls"></div>
+          <div class="control-row">
+            <label for="color-mode">Color</label
+            ><select id="color-mode">
+              <option value="mono">Phosphor</option>
+              <option value="white">Paper white</option>
+              <option value="source">Source color</option>
+            </select>
+          </div>
+        </section>
+        <section>
+          <h2>Text <span class="section-note">03</span></h2>
+          <label class="check-row text-toggle"
+            ><input id="text-enabled" type="checkbox" /> Show written
+            text</label
+          >
+          <label class="select-label" for="text-mode">Text mode</label>
+          <select id="text-mode">
+            <option value="overlay">Readable overlay</option>
+            <option value="spatial">Spatial text</option>
+          </select>
+          <p class="micro" id="text-mode-note">
+            Overlay stays with the camera. Your writing is independent of the
+            glyph palettes.
+          </p>
+          <div id="spatial-text-options" hidden>
+            <div id="spatial-text-controls"></div>
+            <p class="micro">
+              Bend follows the field. Disperse breaks writing into drifting
+              fragments.
+            </p>
+          </div>
+          <label class="select-label" for="text-content">Your text</label>
+          <textarea
+            id="text-content"
+            rows="3"
+            maxlength="1000"
+            dir="auto"
+            placeholder="Type a phrase…"
+            spellcheck="false"
+          ></textarea>
+          <p class="micro" id="text-note" role="status">
+            Written as entered · Arabic, Chinese, or mixed scripts.
+          </p>
+          <details>
+            <summary>Text placement <span>+</span></summary>
+            <label class="select-label" for="text-direction"
+              >Reading direction</label
+            >
+            <select id="text-direction">
+              <option value="auto">Automatic</option>
+              <option value="ltr">Left to right</option>
+              <option value="rtl">Right to left</option>
+            </select>
+            <div id="text-controls"></div>
+          </details>
+        </section>
+        <section>
+          <h2>Space <span class="section-note">04</span></h2>
+          <div id="space-controls"></div>
+          <details>
+            <summary>Transform <span>+</span></summary>
+            <div id="transform-controls"></div>
+          </details>
+        </section>
+        <section>
+          <h2>Motion <span class="section-note">05</span></h2>
+          <div id="motion-controls"></div>
+          <label class="check-row"
+            ><input id="auto-orbit" type="checkbox" /> Auto-orbit camera</label
+          ><label class="check-row"
+            ><input id="grid" type="checkbox" checked /> Reference grid</label
+          >
+        </section>
+        <div class="panel-footer">ASCII FIELD <span>PROTOTYPE 0.4</span></div>
+      </aside>
+      <main id="stage">
+        <div
+          id="viewport"
+          tabindex="0"
+          aria-label="Interactive 3D ASCII viewport. Drag to orbit, scroll to zoom, right-drag to pan."
+        ></div>
+        <div class="stage-heading">
+          <div class="eyebrow">
+            <span class="live-dot"></span
+            ><span id="source-badge">PROCEDURAL FIELD</span>
+          </div>
+          <h1 id="field-title">Wave field</h1>
+          <p id="field-description">Characters as spatial material.</p>
+        </div>
+        <div class="view-tools">
+          <div class="segmented">
+            <button id="orbit-mode" class="active">Orbit</button
+            ><button id="fly-mode">Fly</button>
+          </div>
+          <button
+            id="home"
+            class="icon-btn"
+            title="Reset camera (H)"
+            aria-label="Reset camera"
+          >
+            <svg viewBox="0 0 20 20">
+              <path d="M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5M7 7h6v6H7z" />
+            </svg></button
+          ><button
+            id="fullscreen"
+            class="icon-btn"
+            title="Fullscreen"
+            aria-label="Fullscreen"
+          >
+            <svg viewBox="0 0 20 20">
+              <path d="M3 7V3h4m6 0h4v4m0 6v4h-4m-6 0H3v-4" />
+            </svg>
+          </button>
+        </div>
+        <div class="axis-key">
+          <span class="axis-y">Y</span
+          ><svg viewBox="0 0 60 50">
+            <path d="M29 25V3M29 25l23 13M29 25 7 38" /></svg
+          ><span class="axis-z">Z</span><span class="axis-x">X</span>
+        </div>
+        <div id="stage-empty" hidden></div>
+        <div class="viewport-footer">
+          <span id="navigation-hint"
+            >DRAG TO ORBIT <i>·</i> SCROLL TO ZOOM <i>·</i> RIGHT-DRAG TO
+            PAN</span
+          ><span id="camera-label">PERSPECTIVE / 45°</span>
+        </div>
+        <div class="transport">
+          <button id="play" class="play-btn" aria-label="Pause animation">
+            <svg viewBox="0 0 20 20"><path d="M7 5v10M13 5v10" /></svg></button
+          ><button
+            id="restart"
+            class="icon-btn"
+            title="Restart animation"
+            aria-label="Restart animation"
+          >
+            <svg viewBox="0 0 20 20">
+              <path d="M5 6a6 6 0 1 1-1 7M5 2v5H1" />
+            </svg></button
+          ><span id="timecode">00:00.00</span
+          ><input
+            id="timeline"
+            type="range"
+            min="0"
+            max="30"
+            step="0.01"
+            value="0"
+            aria-label="Animation timeline"
+          /><span id="duration">00:30</span
+          ><button
+            id="loop"
+            class="loop-btn active"
+            title="Loop animation"
+            aria-pressed="true"
+          >
+            Loop</button
+          ><span class="transport-divider"></span><span id="fps">— FPS</span
+          ><span id="glyph-count">— GLYPHS</span>
+        </div>
+      </main>
+    </div>
+    <div id="toast" role="status"></div>
+    <div id="drop-overlay" hidden>
+      Drop image or video<span>Build a field from your own media</span>
+    </div>
+    <dialog id="export-dialog">
+      <div class="dialog-heading">
+        <h2>Export experiment</h2>
+        <button class="icon-btn close-dialog" aria-label="Close">×</button>
+      </div>
+      <p>Capture the current view or save your parameters.</p>
+      <button id="save-png" class="export-option">
+        <strong>Still image <span>PNG</span></strong
+        ><small
+          >Viewport at its current resolution, without interface.</small
+        ></button
+      ><button id="record" class="export-option">
+        <strong>Record viewport <span>VIDEO</span></strong
+        ><small id="record-description"
+          >Record up to 30 seconds. Click again to finish.</small
+        ></button
+      ><button id="save-project" class="export-option">
+        <strong>Save experiment <span>JSON</span></strong
+        ><small
+          >Parameters and camera. Original media stored separately.</small
+        ></button
+      ><button id="load-project" class="text-btn restore">
+        Open saved experiment</button
+      ><input
+        id="project-file"
+        type="file"
+        accept=".json,application/json"
+        hidden
+      />
+    </dialog>
+    <dialog id="help-dialog">
+      <div class="dialog-heading">
+        <h2>Moving through a field</h2>
+        <button class="icon-btn close-dialog" aria-label="Close">×</button>
+      </div>
+      <dl>
+        <dt>Drag</dt>
+        <dd>Orbit the field</dd>
+        <dt>Scroll / pinch</dt>
+        <dd>Move closer or further</dd>
+        <dt>Right-drag / two fingers</dt>
+        <dd>Pan the camera</dd>
+        <dt>Fly mode + drag</dt>
+        <dd>Look around</dd>
+        <dt>W A S D / Q E</dt>
+        <dd>Move in fly mode · Shift for faster</dd>
+        <dt>Space</dt>
+        <dd>Play / pause</dd>
+        <dt>H</dt>
+        <dd>Return camera home</dd>
+      </dl>
+      <p>
+        Density controls spatial sampling. Brightness sets each glyph’s
+        luminance and depth; displacement adds motion. Import an image or video
+        to use its pixels as the source.
+      </p>
+      <p>
+        Character palettes choose the small marks that build your source. Your
+        text keeps the words you enter, independently of those palettes.
+      </p>
+      <p>
+        Readable overlay stays with the camera. Spatial text lives in the scene:
+        Bend follows the surface, Depth offset moves writing forward or back,
+        and Disperse separates it into fragments. Set Disperse to zero to bring
+        the writing together again.
+      </p>
+    </dialog>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
