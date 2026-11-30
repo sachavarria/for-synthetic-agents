@@ -11,8 +11,8 @@
   <script defer src="./vendor/three-r134.min.js"></script>
   <script defer src="./vendor/vanta.birds.min.js"></script>
   <script defer src="./vendor/vanta.waves.min.js"></script>
-  <script defer src="./vendor/vanta.clouds.min.js"></script>
   <script defer src="./vendor/vanta.fog.min.js"></script>
+  <script defer src="./math.js"></script>
   <script defer src="./app.js"></script>
 </head>
 <body>
@@ -23,7 +23,6 @@
       <a class="tool-row" href="/ascii-field/"><div><h2>ASCII Field</h2><p>Images, video, and writing as characters in three-dimensional space.</p></div><span class="tag">Spatial typography</span><span class="open">Open</span></a>
       <a class="tool-row" href="?effect=birds"><div><h2>Birds</h2><p>Flocking behavior, separation, alignment, and cohesion.</p></div><span class="tag">Vanta · Three.js</span><span class="open">Open</span></a>
       <a class="tool-row" href="?effect=waves"><div><h2>Waves</h2><p>A moving surface with adjustable height, speed, and light.</p></div><span class="tag">Vanta · Three.js</span><span class="open">Open</span></a>
-      <a class="tool-row" href="?effect=clouds"><div><h2>Clouds</h2><p>Volumetric cloud forms, sky, shadow, and sunlight.</p></div><span class="tag">Vanta · Three.js</span><span class="open">Open</span></a>
       <a class="tool-row" href="?effect=fog"><div><h2>Fog</h2><p>Layered noise fields with adjustable color, softness, and motion.</p></div><span class="tag">Vanta · Three.js</span><span class="open">Open</span></a>
     </nav>
     <footer class="collection-footer"><span>Experiments stay in your browser.</span><span>Effects adapted from <a href="https://www.vantajs.com/" target="_blank" rel="noopener noreferrer">Vanta.js</a> · <a href="./vendor/VANTA-LICENSE.md">MIT license</a></span></footer>
@@ -31,17 +30,33 @@
   <main id="workspace" hidden>
     <aside class="inspector" aria-label="Effect controls">
       <div class="section-heading"><span class="eyebrow">Generative motion</span><button id="reset" type="button">Reset</button></div>
-      <label class="selector-label" for="effect-select">Effect</label><select id="effect-select"><option value="birds">Birds</option><option value="waves">Waves</option><option value="clouds">Clouds</option><option value="fog">Fog</option></select>
+      <label class="selector-label" for="effect-select">Effect</label><select id="effect-select"><option value="birds">Birds</option><option value="waves">Waves</option><option value="fog">Fog</option></select>
       <p id="effect-description" class="description"></p>
+      <section class="pointer-section" aria-label="Remote control">
+        <div class="pad-heading"><label for="pointer-mode">Pointer control</label><button id="center-pointer" type="button">Center</button></div>
+        <select id="pointer-mode"><option value="pad">Side pad</option><option value="canvas">On canvas</option></select>
+        <div id="pointer-pad" tabindex="0" role="group" aria-label="Remote pointer pad" aria-describedby="pad-help"><span class="pad-cross horizontal"></span><span class="pad-cross vertical"></span><span id="pad-dot"></span><span class="pad-label" aria-hidden="true">MOVE HERE</span></div>
+        <div class="pointer-axes"><label for="pointer-x">X <output id="pointer-x-value">50%</output><input id="pointer-x" type="range" min="0" max="100" step="0.5" value="50"></label><label for="pointer-y">Y <output id="pointer-y-value">50%</output><input id="pointer-y" type="range" min="0" max="100" step="0.5" value="50"></label></div>
+        <p id="pad-help" class="fine">Move on the pad to steer. Position holds when you leave. Arrow keys move; Home centers.</p>
+      </section>
       <form id="parameters" aria-label="Parameters"></form>
       <p id="parameter-note" class="fine"></p>
+      <section class="quality-section" aria-label="Image quality">
+        <h2>Quality & export</h2>
+        <label class="selector-label" for="preview-quality">Preview detail</label><select id="preview-quality"><option value="1">Standard · 1×</option><option value="2" selected>High · 2×</option><option value="3">Ultra · 3×</option></select>
+        <p id="resolution" class="fine"></p>
+        <label class="selector-label" for="export-size">Export long edge</label><select id="export-size"><option value="0">Match preview</option><option value="1920" selected>1920 pixels · HD width</option><option value="3840">3840 pixels · 4K width</option></select>
+        <p class="fine">Exports keep the viewport proportions. Higher detail can reduce playback speed.</p>
+        <label class="selector-label" for="record-fps">Video frame rate</label><select id="record-fps"><option value="30">30 fps</option><option value="60">60 fps</option></select>
+        <p class="fine">High-bitrate video. Actual frame delivery depends on your device. Exports exclude controls and cursor.</p>
+      </section>
       <div class="inspector-footer"><a href="/ascii-field/">Open ASCII Field</a><p>Vanta.js 0.5.24 · Three.js<br><a href="https://github.com/tengbao/vanta" target="_blank" rel="noopener noreferrer">Source & credits</a></p></div>
     </aside>
     <section class="stage" aria-label="Effect workspace">
       <div class="stage-heading"><h1 id="effect-title"></h1><button id="fullscreen" type="button">Fullscreen</button></div>
       <div id="viewport" role="img" aria-label="Interactive generative effect"></div>
       <div id="error" role="alert" hidden></div>
-      <div class="transport"><div class="playback"><button id="play" type="button">Pause</button><button id="restart" type="button">Restart</button></div><span id="hint">Move the pointer to explore.</span><div class="exports"><button id="png" type="button">Save PNG</button><button id="record" type="button">Record video</button></div></div>
+      <div class="transport"><div class="playback"><button id="play" type="button">Pause</button><button id="restart" type="button">Restart</button></div><span id="hint">Steer with the side pad.</span><div class="exports"><button id="png" type="button">Save PNG</button><button id="record" type="button">Record video</button></div></div>
       <p id="status" role="status" aria-live="polite">Preparing effect…</p>
     </section>
   </main>
