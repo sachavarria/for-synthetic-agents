@@ -1003,3 +1003,26 @@ textarea::placeholder {
 
 .brand-icon { text-decoration: none; }
 .brand-icon:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+
+#detail-controls { margin-top: 8px; }
+#detail-controls button + button { margin-inline-start: 10px; }
+#detail-controls button:disabled { opacity: .45; }
+#detail-dialog {
+  max-inline-size: min(92vw, 1100px);
+  max-block-size: 94vh;
+  padding: 18px;
+  background: #191c19;
+  color: #edf3e5;
+  border: 1px solid #69715e;
+}
+#detail-dialog::backdrop { background: #000a; }
+#detail-dialog p { margin: 6px 0 12px; }
+#detail-picker { position: relative; width: fit-content; margin: auto; }
+#detail-image { display: block; max-width: min(85vw, 1040px); max-height: 69vh; cursor: crosshair; touch-action: none; }
+#detail-box { position: absolute; border: 2px solid #e2f5a3; background: #d7ed9a28; pointer-events: none; }
+.detail-actions { display: flex; justify-content: end; gap: 8px; margin-top: 14px; }
+.detail-actions button { padding: 5px 10px; border: 1px solid #69715e; }
+.detail-actions button:disabled { opacity: .45; }
+#detail-dialog { width: min(92vw, 1100px); }
+#detail-image { max-width: min(100%, 84vw, 1040px); }
+#detail-picker { max-width: 100%; }
