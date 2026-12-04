@@ -1,0 +1,188 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>Infinities / VII</title><style>@font-face{font-family:Space;src:url('/assets/fonts/SpaceGrotesk.ttf')}*{box-sizing:border-box}body{margin:0;background:#050509;color:white;font:16px Space,system-ui;overflow:hidden}main{height:100dvh;position:relative}canvas{position:absolute;inset:0;width:100%;height:100%}#caption{position:absolute;top:6%;left:6%;right:6%;max-width:850px;font-size:clamp(22px,4.1vw,48px);line-height:1.15;text-shadow:0 2px 12px #000,0 0 25px #000;pointer-events:none}#sub{display:block;font-size:.66em;margin-top:12px}#gate{position:absolute;inset:0;background:#050509;display:grid;place-content:center;padding:28px;gap:20px}h1{font-size:clamp(36px,8vw,90px);font-weight:400;margin:0}button,a{font:inherit;color:inherit;background:#080810a0;border:1px solid #ffffff50;padding:12px;cursor:pointer}#bar{position:absolute;bottom:max(8px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:6px;white-space:nowrap;font-size:12px}#bar button{min-height:44px}[hidden]{display:none!important}
+#concept-word{position:absolute;bottom:11%;left:5%;right:5%;text-align:center;font-size:clamp(20px,3.1vw,36px);font-weight:400;letter-spacing:.02em;pointer-events:none;text-shadow:0 0 15px #000,0 0 35px #000}
+#identity{position:absolute;top:56%;left:50%;transform:translate(-50%,-50%);font-size:clamp(30px,5.1vw,65px);line-height:1;color:#f6f4ff;pointer-events:none;text-shadow:0 0 12px #a3b8ff,0 0 25px #8593ef}
+#final-line{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:8%;pointer-events:none}
+#sentence{max-width:940px;font-size:clamp(29px,5.5vw,68px);line-height:1.21;letter-spacing:-.042em;text-wrap:balance;color:#f5f3f9}
+#sentence .slot{display:inline-block;position:relative;white-space:nowrap;vertical-align:baseline}
+#sentence .target{visibility:hidden}
+#sentence .fragment{position:absolute;inset:0;display:inline-block;white-space:nowrap;will-change:transform}
+#ending button{border:0;border-bottom:1px solid #8b8794;background:none;color:#c3becb}
+@media(min-width:760px) and (orientation:landscape){body,#gate{background:#000002}#caption{text-shadow:0 2px 12px #000,0 0 28px #000}}
+</style></head><body><main><canvas id="c"></canvas><div id="caption"><span id="line"></span><span id="sub"></span></div><section id="gate"><h1>Infinities VII</h1><button id="start">Enter</button><button id="silent">Enter in silence</button></section><div id="bar" hidden style="display:none!important"><button id="pause">Pause</button><button id="mute">Sound on</button><button id="again">Again</button><a href="index.html">Return</a></div><div id="concept-word" hidden></div><div id="identity" hidden aria-label="I">I</div><div id="final-line" hidden><div id="sentence" aria-label="I honestly could not understand 95% of what you just wrote."></div></div><section id="ending" hidden style="position:absolute;bottom:12%;left:6%;right:6%;text-align:center"><button id="replay">Again</button></section></main><script>
+const scenes=[[5,"The fifth dimension","A world slightly different from our own.","fork",7],[6,"The sixth dimension","A plane of possible worlds that start with the same initial conditions as this one.","plane",8],[7,"The seventh dimension","Everything is different from the very beginning of time.","origins",7],[8,"The eighth dimension","Possible universe histories branch out infinitely.","infinity",7],[9,"Hummingbirds are from the 9th dimension.","They can move forwards and backwards through time.","reverse",9],[10,"The 10th dimension is a lot like the 11th dimension but...","","fold",5],[11,"The 11th dimension is where things get really weird.","","fold",5],[12,"The 12th dimension is where things get really weird and you start to lose your sanity.","","interference",7],[13,"The 13th dimension is the dimension of the possible.","","probability",5],[14,"The 14th dimension contains all the answers to the mysteries of the universe.","","glyph",6],[15,"The 15th dimension is the boundary between reality and probability.","","probability",7],[16,"The 16th dimension is inhabited by beings of pure thought.","","thought",6],[17,"The 17th dimension contains all the possible pasts, presents and futures that are not allowed.","","excluded",9],[18,"The 18th dimension exists in a superposition of all possible dimensions.","","super",6],[19,"The 19th dimension is the boundary between reality and the infinite universes that can possibly exist.","","horizon",6],[20,"The 20th dimension is where concepts are born, live, and die.","","concepts",17],[21,"The 21st dimension is inhabited by beings that control the destiny of all life in the universe.","","control",6],[22,"The 22nd dimension consists of a single person living an infinite number of possible lives.","","lives",12],[23,"The 23rd dimension contains all the knowledge of the universe.","","glyph",6],[24,"The 24th dimension is inhabited by something impossible to conceive.","","fold",6],[25,"The twenty-fifth dimension consists of conscious animations of non-visual surfaces packed densely together.","","life",10]];
+const $=x=>document.getElementById(x),c=$('c'),g=c.getContext('2d');let W,H,R,X,Y,desktop=false,pixelRatio=1;function resize(){const cw=c.clientWidth||window.innerWidth,ch=c.clientHeight||window.innerHeight;desktop=cw>=760&&cw>ch;let d=Math.min(desktop?2:1.5,window.devicePixelRatio||1,Math.sqrt(5200000/Math.max(1,cw*ch)));pixelRatio=d;W=c.width=Math.max(1,Math.round(cw*d));H=c.height=Math.max(1,Math.round(ch*d));R=Math.min(W,H)*.49;X=W/2;Y=H*.56}resize();addEventListener('resize',resize);
+let seed=Math.random()*9999;try{seed=Number(localStorage.getItem('dimension-seed'))||seed}catch{}const tau=Math.PI*2,rand=n=>{let v=Math.sin(n*127.1+seed)*43758.5453;return v-Math.floor(v)},cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+function line(x,y,u,v,col,width=1){g.strokeStyle=col;g.lineWidth=desktop?Math.max(1.25,width*1.22*pixelRatio):width;g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.stroke()}function dot(x,y,r,col){g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,tau);g.fill()}let sceneHue=200;function hue(h,a=.6){let delta=((h-sceneHue+540)%360)-180;return 'hsla('+((sceneHue+delta*.32+360)%360)+','+(desktop?88:76)+'%,'+(desktop?73:67)+'%,'+(desktop?Math.min(1,a*1.27):a)+')'}
+function render(mode,t,p,n){sceneHue=[0,0,0,0,0,195,215,28,270,165,285,42,325,48,52,205,185,345,275,215,32,8,265,135,285,195][n]||200;
+g.fillStyle=desktop?'#000002':'#050509';g.fillRect(0,0,W,H);g.save();g.translate(X,Y);let sx=W/(2*R),sy=H/(2*R);if(n!==9)g.scale(Math.max(1,sx*.94)*(n===16?1.22:1),Math.max(1,sy*.76)*(n===16?1.22:1));let r=R, u=t, N=180;
+const L=(a,b,c,d,h,alpha=.65,width=1)=>line(a,b,c,d,hue(h,alpha),width);
+const D=(x,y,z,h,a=.8)=>dot(x,y,Math.max(.2,z),hue(h,a));
+function poly(points,h,a=.7,width=1){g.strokeStyle=hue(h,a);g.lineWidth=desktop?Math.max(1.2,width*1.23*pixelRatio):width;g.beginPath();points.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke()}
+function orbit(i,t){let a=i*.618*tau;return [r*.72*Math.sin(a+t*.9)+r*.17*Math.sin(t*3+a*2),r*.48*Math.cos(a+t*.65)+r*.15*Math.sin(t*2.4+a)]}
+if(n===5){for(let k=0;k<3;k++){let pts=[];for(let j=0;j<160;j++){let q=j/159,spread=Math.pow(Math.max(0,q-.25),2)*k;pts.push([(q-.5)*r*1.9,Math.sin(q*8-u*2)*r*.16+spread*r*.8*Math.sin(q*13+u)])}poly(pts,185+k*55,.85,2);let j=Math.floor((u*.32%1)*159);D(...pts[j],4,185+k*55)}}
+else if(n===6){for(let k=0;k<17;k++){let pts=[];for(let j=0;j<90;j++){let q=j/89;pts.push([(q-.5)*r*1.8+(k-8)*r*.035,Math.sin(q*7-u*1.4)*r*.12+(k-8)*r*.065*q*q])}poly(pts,200+k*4,.6,1.2)}}
+else if(n===7){for(let k=0;k<12;k++){let a=k*tau/12+u*.12,ox=Math.cos(a)*r*.65,oy=Math.sin(a)*r*.48;for(let j=0;j<55;j++){let q=(j/55+u*.35)%1,b=j*2.399;D(ox+Math.cos(b)*q*r*.26,oy+Math.sin(b)*q*r*.26,1.2+k%3,15+k*27,(1-q)*.9)}}}
+else if(n===8){for(let k=0;k<850;k++){let a=k*2.399,depth=(rand(k)+u*.28)%1,z=Math.pow(depth,3)*r*1.7;let xx=Math.cos(a)*z,yy=Math.sin(a)*z,sz=1+depth*2.5;if(desktop){D(xx,yy,sz*pixelRatio*2.05,265+depth*65,depth*.10);D(xx,yy,sz*pixelRatio*1.13,265+depth*65,depth*.94)}else D(xx,yy,sz,265+depth*65,depth*.85)}}
+else if(n===9){let tt=3.4-Math.abs((u%6.8)-3.4);for(let k=0;k<6;k++){let pts=[];for(let j=0;j<110;j++)pts.push(orbit(k,tt-j*.025));poly(pts,145+k*17,.45,1.3);let [x,y]=orbit(k,tt);let [a,b]=orbit(k,tt+.015);g.save();g.translate(x,y);g.rotate(Math.atan2(b-y,a-x));let f=Math.sin(tt*65+k);poly([[-12,0],[0,0],[15,0]],170,.95,2);poly([[0,0],[-9,-8-12*Math.abs(f)],[-18,-2],[0,0],[-9,8+12*Math.abs(f)],[-18,2],[0,0]],180+k*12,.8,1.4);g.restore()}}
+else if(n===10){for(let k=0;k<18;k++){let pts=[];for(let j=0;j<=180;j++){let a=j*tau/180,b=a*3+u*.6+k*.08,rr=r*(.5+.19*Math.cos(b));pts.push([rr*Math.cos(a*2+k*.025),rr*Math.sin(a*2+k*.025)*.65+r*.17*Math.sin(b)])}poly(pts,270+k*3,.32,1)}}
+else if(n===11){for(let k=0;k<36;k++){let a=k*tau/36+u*.22;let pts=[];for(let j=0;j<=100;j++){let q=j/100,rr=r*(.12+.78*q),b=a+Math.sin(q*12-u)*.9;pts.push([Math.cos(b)*rr,Math.sin(b)*rr*Math.cos(q*5+u*.4)])}poly(pts,35+k*3,.55,1.3)}}
+else if(n===12){for(let k=0;k<240;k++){let a=k*tau/240,rr=r*(.3+.3*Math.sin(a*13+u*2)+.2*Math.cos(a*19-u));L(Math.cos(a)*rr,Math.sin(a)*rr,Math.cos(a+u*.25)*r,Math.sin(a+u*.25)*r,320+k%60,.3)}}
+else if(n===13){for(let k=0;k<64;k++){let a=k*2.399,rr=r*Math.sqrt(k/64),s=r*.11*(.3+.7*Math.abs(Math.sin(u*2+k)));g.strokeStyle=hue(48+k%40,.65);g.strokeRect(Math.cos(a)*rr-s/2,Math.sin(a)*rr-s/2,s,s)}}
+else if(n===14){g.textAlign='center';g.font=Math.max(12,r*.065)+'px Space';for(let k=0;k<180;k++){let a=k*2.399,rr=r*Math.sqrt(k/180),v=(Math.floor(u*7)+k)%11;g.fillStyle=hue(40+k%50,.3+.6*rand(k+Math.floor(u)));g.fillText(['?','∴','∵','∞','0','1','≠','∅','∀','∃','?'][v],Math.cos(a)*rr,Math.sin(a)*rr)}}
+else if(n===15){for(let k=0;k<1000;k++){let x=(rand(k)*2-1)*r,y=(rand(k+5000)*2-1)*r*.7,b=Math.sin(y/r*6-u)*r*.22;if(x<b)D(x,y,1.1,205,.5);else if(rand(k+Math.floor(u*12)*1000)<.25)D(x,y,2,32,.9)}let pts=[];for(let j=0;j<100;j++){let y=(j/99*2-1)*r*.7;pts.push([Math.sin(y/r*6-u)*r*.22,y])}poly(pts,50,.9,2)}
+else if(n===16){for(let k=0;k<7;k++){let a=k*tau/7+u*.2,x=Math.cos(a)*r*.45,y=Math.sin(a)*r*.35;for(let j=0;j<9;j++){let pts=[];for(let l=0;l<80;l++){let b=l*tau/79,rr=r*.13*(1+.24*Math.sin(b*5+u*2+j*.4));pts.push([x+Math.cos(b)*rr,y+Math.sin(b)*rr])}poly(pts,190+k*19,.17,1)}}}
+else if(n===17){for(let k=0;k<32;k++){let pts=[];for(let j=0;j<100;j++){let q=j/99;pts.push([(q-.5)*r*1.9,Math.sin(q*8+k*.4)*r*.13+(k-16)*r*.035*q])}let cutoff=25+Math.floor(rand(k)*65);poly(pts.slice(0,cutoff),0,.12);poly(pts.slice(cutoff),345,.7*Math.min(1,u*.6),1.4);D(...pts[cutoff],2.8,0)}}
+else if(n===18){for(let k=0;k<12;k++){let pts=[];for(let j=0;j<=180;j++){let a=j*tau/180;pts.push([r*.7*Math.sin(a*(2+k%4)+u*.5+k),r*.6*Math.cos(a*(3+k%5)+u*.3)])}poly(pts,k*30,.32,1.2)}}
+else if(n===19){for(let k=0;k<36;k++){let pts=[];for(let j=0;j<120;j++){let a=j*tau/119,rr=r*(.35+k*.018)+Math.sin(a*3+u+k*.15)*r*.04;pts.push([Math.cos(a)*rr,Math.sin(a)*rr*.75])}poly(pts,215+k*2,.32)}g.fillStyle=desktop?'#000002':'#050509';g.beginPath();g.ellipse(0,0,r*.32,r*.24,0,0,tau);g.fill()}
+else if(n===20){
+// A field of overlapping lifetimes; coordinates are in physical screen space.
+g.restore();g.save();g.setTransform(1,0,0,1,0,0);
+const size=Math.min(W,H), wide=W>H*1.15, cols=wide?4:3, rows=wide?3:4;
+const lawNames=['impossibility','irreversibility','absence','oblivion','incompleteness','indeterminacy','continuity','discontinuity','the infinitesimal','recurrence','the unborn','emergence','singularity','asymmetry','annihilation','potentiality'];
+const palette=[275,25,211,241,319,171,204,339,47,266,188,155,222,285,12,191];
+const smooth=q=>{q=cl(q,0,1);return q*q*(3-2*q)};
+const rgba=(h,a,l=68)=>'hsla('+h+',78%,'+(desktop?Math.min(88,l+5):l)+'%,'+cl(a*(desktop?1.13:1),0,1)+')';
+function trace(pts,h,a,width=1){if(a<.008||pts.length<2)return;g.strokeStyle=rgba(h,a);g.lineWidth=Math.max(.65,width*pixelRatio);g.beginPath();for(let j=0;j<pts.length;j++){let [x,y]=pts[j];if(j)g.lineTo(x,y);else g.moveTo(x,y)}g.stroke()}
+function light(x,y,z,h,a){if(a<.008)return;dot(x,y,Math.max(.35,z*pixelRatio),rgba(h,a,75))}
+function organism(x,y,s,kind,age,id,detail,opacity){
+const h=palette[kind],born=smooth(age/.23),decay=smooth((age-.68)/.32),life=born*(1-decay)*opacity;
+if(life<.008)return;
+const z=s*(.17+.83*born), drift=(rand(id)-.5)*.7;
+const count=detail?10:3, steps=detail?48:19;
+// Each concept has a different structural rule; decomposition is shared matter.
+for(let k=0;k<count;k++){
+let pts=[],b0=k/count,rad=z*(.24+.72*b0),alpha=life*(.38+.42*b0);
+let gap=.12+1.5*Math.exp(-age*7), a0=-Math.PI/2+drift;
+for(let j=0;j<=steps;j++){
+let q=j/steps,a=a0+q*tau,xx=0,yy=0,frag=(rand(id+k*101+Math.floor(j/4)*997)-.5)*decay*decay*s*.8;
+switch(kind){
+case 0: // impossibility: closure is approached but prohibited
+a=a0+gap/2+q*(tau-gap);xx=Math.cos(a)*rad;yy=Math.sin(a)*rad;break;
+case 1: // irreversibility: a single continuous arc breaks into independently separating pieces
+{let split=smooth((age-.38)/.38),part=Math.floor(q*8),rot=(rand(id+k*39+part)-.5)*split;
+let aa=a+rot,rr=rad+split*s*rand(id+part*89+k);xx=Math.cos(aa)*rr;yy=Math.sin(aa)*rr;if(j&&Math.floor((j-1)/steps*8)!==part&&split>.10){trace(pts,h,alpha,1.15);pts=[]}break}
+case 2: // absence: the surrounding field curves around an unoccupied interior
+{let v=(q-.5)*2,off=(b0-.5)*z*1.8;xx=v*z;yy=off+(off<0?-1:1)*z*.49*Math.exp(-v*v*8);break}
+case 3: // oblivion: once-preserved traces are progressively erased
+{let aa=a0+q*tau*(1-.88*smooth((age-.22)/.68));xx=Math.cos(aa)*rad;yy=Math.sin(aa)*rad;alpha*=1-(j===0?.25:0);break}
+case 4: // incompleteness: forms have missing boundaries at every scale
+{a=a0+q*tau*.75;let m=1/Math.max(Math.abs(Math.cos(a)),Math.abs(Math.sin(a)));xx=Math.cos(a)*rad*m;yy=Math.sin(a)*rad*m;break}
+case 5: // indeterminacy: several incompatible paths coexist
+xx=(q-.5)*z*2;yy=Math.sin(q*6.6+b0*3+u*.45)*rad*.7;break;
+case 6: // continuity: an unbroken curve passes through successive scales
+xx=(q-.5)*z*2;yy=Math.sin(q*tau+u*.45+b0*.85)*rad*.68;break;
+case 7: // discontinuity: the path is interrupted by an actual jump
+xx=(q-.5)*z*2;yy=Math.sin(q*3+b0)*rad+(q>.5?z*.42:-z*.42);if(j&&q>.5&&(j-1)/steps<=.5){trace(pts,h,alpha,1);pts=[]}break;
+case 8: // infinitesimal: a spiral approaches an accumulation point
+{let rr=rad*Math.exp(-q*5),aa=q*tau*3+a0;xx=Math.cos(aa)*rr;yy=Math.sin(aa)*rr;break}
+case 9: // recurrence: a trajectory repeatedly returns to its origin
+xx=Math.sin(a*2+u*.35)*rad;yy=Math.sin(a*3)*rad;break;
+case 10: // the unborn: separate arcs approach a boundary that never materializes
+{let aa=a0+q*Math.PI*.6+b0*tau,rr=rad*(1.2-.55*born);xx=Math.cos(aa)*rr;yy=Math.sin(aa)*rr;break}
+case 11: // emergence: uncoordinated particles become an ordered spiral
+{let aa=a+q*4,rr=rad*q;xx=(rand(id+j*7+k)-.5)*z*2*(1-born)+Math.cos(aa)*rr*born;yy=(rand(id+j*13+k)-.5)*z*2*(1-born)+Math.sin(aa)*rr*born;break}
+case 12: // singularity: families of paths converge onto a single point
+xx=(q-.5)*z*2;yy=(b0-.5)*z*1.7*(Math.abs(q-.5)*2);break;
+case 13: // asymmetry: a once balanced form loses its reflection
+{let rr=rad*(1+.65*smooth(age)*Math.sin(a));xx=Math.cos(a)*rr;yy=Math.sin(a)*rr*.8;break}
+case 14: // annihilation: opposing trajectories meet and cease
+{let stop=1-.65*smooth((age-.35)/.45);xx=(q-.5)*z*2*stop;yy=(b0-.5)*z*(1-q)*1.8;break}
+default: // potentiality: a seed develops many mutually available directions
+{let aa=b0*tau+q*.45,rr=rad*q;xx=Math.cos(aa)*rr;yy=Math.sin(aa)*rr;break}
+}
+pts.push([x+xx+frag,y+yy+frag*(rand(id+j+88)-.5)]);
+}
+trace(pts,h,alpha,detail?1.12:.68);
+}
+// A dying structure releases points of the same material into the next lifetime.
+if(detail&&decay>.01){for(let j=0;j<26;j++){let a=rand(id+j*13)*tau,rr=z*(.24+rand(id+j*17))*(1+decay);light(x+Math.cos(a)*rr,y+Math.sin(a)*rr,1.1,h,life*decay*.75)}}
+}
+const live=[];
+const cellW=W/cols,cellH=H/rows;
+// The distant field continues outside the visible frame; no synchronous reset.
+for(let i=0;i<64;i++){
+let lifespan=5.5+rand(1700+i)*8,cycle=(u+rand(2000+i)*lifespan*2)/lifespan,gen=Math.floor(cycle),age=cycle-gen;
+let x=(rand(i+1200)*1.18-.09)*W+Math.sin(u*.19+i)*size*.035,y=(rand(i+1300)*1.18-.09)*H+Math.cos(u*.16+i)*size*.026;
+let kind=(Math.floor(rand(i+1450)*16)+gen*5)%16;
+organism(x,y,size*(.018+.035*rand(i+1500)),kind,age,70000+i*211+gen*19,false,.29);
+}
+// Foreground concepts inherit their sites from preceding lifetimes. Their generations overlap.
+for(let j=-1;j<=rows;j++)for(let i=-1;i<=cols;i++){
+let slot=(j+1)*(cols+2)+i+1,id=10000+slot*311;
+let x=(i+.5)*cellW+(rand(id)-.5)*cellW*.19+Math.sin(u*.21+slot)*cellW*.06;
+let y=H*.18+(j+.45)*(H*.77/rows)+(rand(id+1)-.5)*cellH*.15+Math.cos(u*.18+slot)*cellH*.05;
+let duration=6.6+rand(id+11)*4.4,cycle=(u+rand(id+9)*duration*2)/duration,gen=Math.floor(cycle),age=cycle-gen;
+let kind=(slot*7+gen*5)%16,sz=Math.min(cellW,cellH)*(.31+.12*rand(id+21));
+let within=i>=0&&i<cols&&j>=0&&j<rows;
+if(age>.77){let next=(kind+5)%16;organism(x,y,sz*.53,next,(age-.77)*.8,id+(gen+1)*53,within,.72)}
+organism(x,y,sz,kind,age,id+gen*53,within,within?.94:.4);
+if(within)live.push({x,y,sz,kind,age,h:palette[kind],id});
+}
+// Low-contrast relations between neighboring active concepts are visible only while both exist.
+for(let i=0;i<live.length;i++){let a=live[i],b=live[(i+1)%live.length];if(Math.hypot(a.x-b.x,a.y-b.y)>Math.max(cellW,cellH)*1.6)continue;let life=Math.sin(a.age*Math.PI)*Math.sin(b.age*Math.PI);let pts=[];for(let j=0;j<=18;j++){let q=j/18;pts.push([a.x+(b.x-a.x)*q,a.y+(b.y-a.y)*q+Math.sin(q*Math.PI)*cellH*.12])}trace(pts,a.h,life*.12,.7)}
+// Eternity is not another organism with a countdown: a persistent filament traverses this field.
+let eternal=[];for(let j=0;j<=150;j++){let q=j/150;eternal.push([q*W,H*(.58+.11*Math.sin(q*tau*1.5+u*.18))])}
+trace(eternal,206,.16,.7);
+let q=(u*.065+.12)%1;light(q*W,H*(.58+.11*Math.sin(q*tau*1.5+u*.18)),2.3,206,.8);
+// Names appear only on mature foreground structures, with no global sequence of labels.
+g.textAlign='center';g.textBaseline='middle';g.font=Math.max(12,Math.min(23,size/pixelRatio*.027))*pixelRatio+'px Space, sans-serif';
+for(let a of live){let opacity=smooth((a.age-.21)/.15)*(1-smooth((a.age-.67)/.24));if(opacity<.03)continue;let ty=a.y+a.sz*.78+10*pixelRatio;g.fillStyle=rgba(a.h,opacity*.95,86);g.fillText(lawNames[a.kind],a.x,ty)}
+g.textAlign='left';g.textBaseline='alphabetic';
+}
+else if(n===21){let pts=[];for(let k=0;k<90;k++){let a=k*2.399,rr=r*Math.sqrt(k/90);pts.push([Math.cos(a+u*.2)*rr,Math.sin(a+u*.2)*rr*.7])}for(let k=0;k<pts.length;k++){let [x,y]=pts[k],dist=Math.hypot(x,y)/r;L(0,0,x,y,0,.10);let wave=Math.pow(.5+.5*Math.cos(u*3.2-dist*10),9);D(x,y,2.3+wave*1.7,30,.27+wave*.7);if(wave>.06){let q=cl((u*.48+dist*.4)%1,0,1);D(x*q,y*q,1.4,30,wave*.8)}for(let j=k+1;j<pts.length;j++){let [a,b]=pts[j],dd=Math.hypot(a-x,b-y);if(dd<r*.17){let arrival=Math.pow(.5+.5*Math.cos(u*3.2-Math.hypot(a,b)/r*10),9);L(x,y,a,b,12,.045+.35*wave*arrival,.8)}}}D(0,0,8+2*Math.sin(u*3.2),50)}
+else if(n===22){
+sceneHue=255;const growth=.4+u*.85,maxDepth=11,span= Math.max(3.5,growth*.77);
+const radius=d=>d===0?r*.075:r*(.075+1.25*Math.pow(d/span,.91));
+const rot=d=>.10*d+.04*Math.sin(d*.9);
+function position(d,a){let rad=radius(d);return [Math.cos(a+rot(d))*rad,Math.sin(a+rot(d))*rad]}
+function segment(d,from,to,progress,id,terminal){
+let points=[],p=cl(progress,0,1),samples=d>=9?6:d>=7?10:16;
+for(let j=0;j<=samples;j++){
+let q=j/samples*p,angle=from+(to-from)*(q*q*(3-2*q)),rad=radius(d-1)+(radius(d)-radius(d-1))*q,b=angle+rot(d-1+q);
+let bend=Math.sin(q*Math.PI)*Math.sin(id*2.399)*r*.018/(1+d*.3);
+points.push([Math.cos(b)*rad+Math.cos(b+Math.PI/2)*bend,Math.sin(b)*rad+Math.sin(b+Math.PI/2)*bend]);
+}
+let alpha=Math.max(.12,.86/(1+d*.16)),width=Math.max(.65,2.2-d*.15);
+poly(points,245+rand(id)*36,alpha,width);
+if(progress<1||terminal){let pt=points[points.length-1];D(pt[0],pt[1],terminal?1.8:2.5,280,terminal?.48:.9)}
+if(progress>=1&&!terminal&&d<7){
+let q=(u*.49+rand(id))%1,k=Math.min(samples,Math.floor(q*samples));let pt=points[k];D(pt[0],pt[1],1.65,275,.82)
+}
+}
+// Level-order traversal has no shared budget that can starve another sector.
+let frontier=Array.from({length:3},(_,k)=>{let a=-Math.PI/2+k*tau/3;return {d:1,from:a,angle:a,sector:tau/3,id:k+1,root:k}});
+let sectorCounts=[0,0,0];
+while(frontier.length){
+let next=[];
+for(let node of frontier){
+let {d,from,angle,sector,id,root}=node;
+if(d>maxDepth||d-1>=growth)continue;
+let progress=cl(growth-d+1,0,1),terminal=d>=4&&rand(id+12345)<.075;
+sectorCounts[root]++;segment(d,from,angle,progress,id,terminal);
+if(progress<1||terminal)continue;
+for(let j=0;j<2;j++)next.push({d:d+1,from:angle,angle:angle+(j?1:-1)*sector*.25,sector:sector*.5,id:id*2+j+1,root});
+}
+frontier=next;
+}
+if(typeof window.__infinitiesTest==='function')window.__infinitiesTest(sectorCounts);
+}
+else if(n===23){g.textAlign='center';g.font=Math.max(9,r*.036)+'px monospace';for(let j=0;j<24;j++)for(let k=0;k<28;k++){let x=(k-13.5)*r*.072,y=(j-11.5)*r*.079;g.fillStyle=hue(115+rand(j*28+k)*45,.15+.7*rand(j*28+k+Math.floor(u*9)*1000));g.fillText(Math.floor(rand(j*28+k+Math.floor(u*5))*16).toString(16),x,y)}}
+else if(n===24){for(let k=0;k<70;k++){let pts=[];for(let j=0;j<=120;j++){let a=j*tau/120,b=k*tau/70,rr=r*(.48+.19*Math.sin(a*3+b*2+u));pts.push([rr*Math.cos(a+b)*Math.cos(b+u*.2),rr*Math.sin(a-b)*Math.sin(b+u*.3)])}poly(pts,280+k*2,.2)}}
+else if(n===25){for(let k=0;k<44;k++){let pts=[];for(let j=0;j<140;j++){let q=j/139,x=(q-.5)*r*2.1,y=(k-22)*r*.037+Math.sin(q*19+u*1.5+k*.22)*r*.11*Math.sin(q*3.14);pts.push([x,y])}poly(pts,190+k*3,.28,1.2)}}
+g.restore()}
+
+let audio,master,muted=false,running=false,offset=0,start=0,last=-1,done=false,total=scenes.reduce((a,s)=>a+s[4],0);function init(){try{audio=new (window.AudioContext||window.webkitAudioContext)();master=audio.createGain();master.gain.value=.65;let comp=audio.createDynamicsCompressor();master.connect(comp);comp.connect(audio.destination);audio.resume().catch(()=>{})}catch{}}
+function hit(i){if(!audio||muted||audio.state!=='running')return;let t=audio.currentTime;for(let k=0;k<4;k++){let o=audio.createOscillator(),a=audio.createGain();o.type=k===0?'sine':'triangle';o.frequency.setValueAtTime((k+1)*48*(1+i*.025),t);o.frequency.exponentialRampToValueAtTime((k+1)*38*(1+i*.025),t+.5);a.gain.setValueAtTime(.001,t);a.gain.exponentialRampToValueAtTime(.22/(k+1),t+.035);a.gain.exponentialRampToValueAtTime(.001,t+1.4);o.connect(a);a.connect(master);o.start();o.stop(t+1.5)}}
+
+const finalText='I honestly could not understand 95% of what you just wrote.',endDuration=10,fragments=[];
+function prepareEnding(){let sentence=$('sentence');sentence.replaceChildren();fragments.length=0;let words=finalText.split(' ');words.forEach((word,i)=>{if(i)sentence.append(document.createTextNode(' '));let slot=document.createElement('span'),target=document.createElement('span'),fragment=document.createElement('span');slot.className='slot';target.className='target';fragment.className='fragment';slot.setAttribute('aria-hidden','true');target.textContent=word;fragment.textContent=word;slot.append(target,fragment);sentence.append(slot);let shuffled=word.split('').map((ch,j)=>({ch,j,s:rand(8000+i*91+j)})).sort((a,b)=>a.s-b.s).map(x=>x.ch);fragments.push({word,fragment,shuffled,dx:(rand(9000+i*17)-.5)*.82,dy:(rand(9100+i*19)-.5)*.64,rot:(rand(9200+i*23)-.5)*110,delay:rand(9300+i*29)*1.8})})}
+function finalFrame(t){$('caption').hidden=true;$('concept-word').hidden=true;$('identity').hidden=true;$('final-line').hidden=false;g.fillStyle=desktop?'#000002':'#050509';g.fillRect(0,0,W,H);
+for(let item of fragments){let q=cl((t-item.delay)/4.25,0,1),e=q*q*(3-2*q),remaining=1-e;let ch=item.word.split('').map((v,j)=>q>=.68+(.30*rand(j+item.word.length*89))?v:item.shuffled[j]).join('');if(q===1)ch=item.word;item.fragment.textContent=ch;item.fragment.style.transform='translate('+item.dx*W/pixelRatio*remaining+'px,'+item.dy*H/pixelRatio*remaining+'px) rotate('+item.rot*remaining+'deg)';item.fragment.style.opacity=String(.42+.58*e);item.fragment.style.filter=remaining>.1?'blur('+(remaining*1.5)+'px)':'none'}
+if(t>=endDuration){running=false;done=true;$('ending').hidden=false}
+}
+prepareEnding();
+
+function tick(){let now=performance.now();if(running){let t=offset+(now-start)/1000;if(t>=total){finalFrame(t-total)}else{let i=0,local=t;while(local>=scenes[i][4]){local-=scenes[i][4];i++}let s=scenes[i];if(last!==i){last=i;$('line').textContent=s[1];$('sub').textContent=s[2];$('concept-word').hidden=true;$('identity').hidden=s[0]!==22;hit(i)}try{render(s[3],local,local/s[4],s[0])}catch(e){running=false;$('sub').textContent='Rendering stopped. Reload to try again.';console.error(e)}}}setTimeout(tick,33)}
+function begin(s){muted=s;if(!s)init();resize();$('gate').hidden=true;$('bar').hidden=false;$('mute').textContent=s?'Sound off':'Sound on';start=performance.now();running=true}
+$('start').onclick=()=>begin(false);$('silent').onclick=()=>begin(true);$('pause').onclick=()=>{if(done)return;if(running){offset+=(performance.now()-start)/1000;running=false;$('pause').textContent='Resume'}else{start=performance.now();running=true;$('pause').textContent='Pause'}};$('mute').onclick=()=>{muted=!muted;if(!muted&&!audio)init();if(master)master.gain.value=muted?0:.65;$('mute').textContent=muted?'Sound off':'Sound on'};$('again').onclick=()=>{$('ending').hidden=true;$('final-line').hidden=true;$('caption').hidden=false;$('concept-word').hidden=true;$('identity').hidden=true;offset=0;start=performance.now();last=-1;done=false;running=true;$('pause').textContent='Pause'};$('replay').onclick=()=>$('again').click();setTimeout(tick,33);
+</script></body></html>
