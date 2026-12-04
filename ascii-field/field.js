@@ -298,6 +298,37 @@ export function sampleGrid(grid, width, height, u, v) {
     (grid[y1 * width + x0] * (1 - tx) + grid[y1 * width + x1] * tx) * ty
   );
 }
+export function sampleMediaCell(pixels, columns, index, result) {
+  const stride = columns * 8;
+  const start = Math.floor(index / columns) * stride * 2 + index % columns * 8;
+  let red = 0, green = 0, blue = 0, peak = -1, peakIndex = start;
+  for (let i = 0; i < 4; i++) {
+    const pixel = start + (i >> 1) * stride + (i % 2) * 4;
+    const alpha = pixels[pixel + 3] / 255;
+    const r = pixels[pixel] * alpha, g = pixels[pixel + 1] * alpha, b = pixels[pixel + 2] * alpha;
+    red += r;
+    green += g;
+    blue += b;
+    const light = r * 0.2126 + g * 0.7152 + b * 0.0722;
+    if (light > peak) { peak = light; peakIndex = pixel; }
+  }
+  const peakWeight = 0.42 * pixels[peakIndex + 3] / 255;
+  result[0] = (red * 0.145 + pixels[peakIndex] * peakWeight) / 255;
+  result[1] = (green * 0.145 + pixels[peakIndex + 1] * peakWeight) / 255;
+  result[2] = (blue * 0.145 + pixels[peakIndex + 2] * peakWeight) / 255;
+  result[3] = result[0] * 0.2126 + result[1] * 0.7152 + result[2] * 0.0722;
+}
+
+export function mediaRelief(light, settings) {
+  return (light - 0.5) * settings.depth * settings.displacement * 0.65;
+}
+
+export function mediaGlyphSize(cols, rows, aspect, size) {
+  const horizontal = 20 / Math.max(1, cols - 1);
+  const vertical = 20 / (aspect * Math.max(1, rows - 1));
+  return Math.min(horizontal, vertical) * Math.min(1.46, 1.31 * size / DEFAULTS.glyphSize);
+}
+
 export function spatialTextPoint(
   u,
   v,
@@ -313,7 +344,7 @@ export function spatialTextPoint(
     0,
   ];
   let surface;
-  if (isMedia) surface = [flat[0], flat[1], (light - 0.5) * settings.depth * 2];
+  if (isMedia) surface = [flat[0], flat[1], mediaRelief(light, settings)];
   else
     surface = sampleShape(
       settings.shape,
@@ -322,7 +353,7 @@ export function spatialTextPoint(
       time,
       settings.depth,
     );
-  surface[2] +=
+  if (!isMedia) surface[2] +=
     Math.sin(surface[0] * 0.7 + surface[1] * 0.55 + time) *
     settings.displacement;
   return [
@@ -339,3 +370,4 @@ export function textFragmentOffset(id, time, amount) {
     Math.sin(phase * 0.71 + time * 0.31) * amount,
   ];
 }
+
