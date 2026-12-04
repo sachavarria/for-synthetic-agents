@@ -1,0 +1,116 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>Infinities / VI</title><style>@font-face{font-family:Space;src:url('/assets/fonts/SpaceGrotesk.ttf')}*{box-sizing:border-box}body{margin:0;background:#050509;color:white;font:16px Space,system-ui;overflow:hidden}main{height:100dvh;position:relative}canvas{position:absolute;inset:0;width:100%;height:100%}#caption{position:absolute;top:6%;left:6%;right:6%;max-width:850px;font-size:clamp(22px,4.1vw,48px);line-height:1.15;text-shadow:0 2px 12px #000,0 0 25px #000;pointer-events:none}#sub{display:block;font-size:.66em;margin-top:12px}#gate{position:absolute;inset:0;background:#050509;display:grid;place-content:center;padding:28px;gap:20px}h1{font-size:clamp(36px,8vw,90px);font-weight:400;margin:0}button,a{font:inherit;color:inherit;background:#080810a0;border:1px solid #ffffff50;padding:12px;cursor:pointer}#bar{position:absolute;bottom:max(8px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:6px;white-space:nowrap;font-size:12px}#bar button{min-height:44px}[hidden]{display:none!important}
+#concept-word{position:absolute;bottom:11%;left:5%;right:5%;text-align:center;font-size:clamp(20px,3.1vw,36px);font-weight:400;letter-spacing:.02em;pointer-events:none;text-shadow:0 0 15px #000,0 0 35px #000}
+#identity{position:absolute;top:56%;left:50%;transform:translate(-50%,-50%);font-size:clamp(30px,5.1vw,65px);line-height:1;color:#f6f4ff;pointer-events:none;text-shadow:0 0 12px #a3b8ff,0 0 25px #8593ef}
+#final-line{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:8%;pointer-events:none}
+#sentence{max-width:940px;font-size:clamp(29px,5.5vw,68px);line-height:1.21;letter-spacing:-.042em;text-wrap:balance;color:#f5f3f9}
+#sentence .slot{display:inline-block;position:relative;white-space:nowrap;vertical-align:baseline}
+#sentence .target{visibility:hidden}
+#sentence .fragment{position:absolute;inset:0;display:inline-block;white-space:nowrap;will-change:transform}
+#ending button{border:0;border-bottom:1px solid #8b8794;background:none;color:#c3becb}
+@media(min-width:760px) and (orientation:landscape){body,#gate{background:#000002}#caption{text-shadow:0 2px 12px #000,0 0 28px #000}}
+</style></head><body><main><canvas id="c"></canvas><div id="caption"><span id="line"></span><span id="sub"></span></div><section id="gate"><h1>Infinities VI</h1><button id="start">Enter</button><button id="silent">Enter in silence</button></section><div id="bar" hidden style="display:none!important"><button id="pause">Pause</button><button id="mute">Sound on</button><button id="again">Again</button><a href="index.html">Return</a></div><div id="concept-word" hidden></div><div id="identity" hidden aria-label="I">I</div><div id="final-line" hidden><div id="sentence" aria-label="I honestly could not understand 95% of what you just wrote."></div></div><section id="ending" hidden style="position:absolute;bottom:12%;left:6%;right:6%;text-align:center"><button id="replay">Again</button></section></main><script>
+const scenes=[[5,"The fifth dimension","A world slightly different from our own.","fork",7],[6,"The sixth dimension","A plane of possible worlds that start with the same initial conditions as this one.","plane",8],[7,"The seventh dimension","Everything is different from the very beginning of time.","origins",7],[8,"The eighth dimension","Possible universe histories branch out infinitely.","infinity",7],[9,"Hummingbirds are from the 9th dimension.","They can move forwards and backwards through time.","reverse",9],[10,"The 10th dimension is a lot like the 11th dimension but...","","fold",5],[11,"The 11th dimension is where things get really weird.","","fold",5],[12,"The 12th dimension is where things get really weird and you start to lose your sanity.","","interference",7],[13,"The 13th dimension is the dimension of the possible.","","probability",5],[14,"The 14th dimension contains all the answers to the mysteries of the universe.","","glyph",6],[15,"The 15th dimension is the boundary between reality and probability.","","probability",7],[16,"The 16th dimension is inhabited by beings of pure thought.","","thought",6],[17,"The 17th dimension contains all the possible pasts, presents and futures that are not allowed.","","excluded",9],[18,"The 18th dimension exists in a superposition of all possible dimensions.","","super",6],[19,"The 19th dimension is the boundary between reality and the infinite universes that can possibly exist.","","horizon",6],[20,"The 20th dimension is where concepts are born, live, and die.","","concepts",17],[21,"The 21st dimension is inhabited by beings that control the destiny of all life in the universe.","","control",6],[22,"The 22nd dimension consists of a single person living an infinite number of possible lives.","","lives",12],[23,"The 23rd dimension contains all the knowledge of the universe.","","glyph",6],[24,"The 24th dimension is inhabited by something impossible to conceive.","","fold",6],[25,"The twenty-fifth dimension consists of conscious animations of non-visual surfaces packed densely together.","","life",10]];
+const $=x=>document.getElementById(x),c=$('c'),g=c.getContext('2d');let W,H,R,X,Y,desktop=false,pixelRatio=1;function resize(){const cw=c.clientWidth||window.innerWidth,ch=c.clientHeight||window.innerHeight;desktop=cw>=760&&cw>ch;let d=Math.min(desktop?2:1.5,window.devicePixelRatio||1,Math.sqrt(5200000/Math.max(1,cw*ch)));pixelRatio=d;W=c.width=Math.max(1,Math.round(cw*d));H=c.height=Math.max(1,Math.round(ch*d));R=Math.min(W,H)*.49;X=W/2;Y=H*.56}resize();addEventListener('resize',resize);
+let seed=Math.random()*9999;try{seed=Number(localStorage.getItem('dimension-seed'))||seed}catch{}const tau=Math.PI*2,rand=n=>{let v=Math.sin(n*127.1+seed)*43758.5453;return v-Math.floor(v)},cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+function line(x,y,u,v,col,width=1){g.strokeStyle=col;g.lineWidth=desktop?Math.max(1.25,width*1.22*pixelRatio):width;g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.stroke()}function dot(x,y,r,col){g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,tau);g.fill()}let sceneHue=200;function hue(h,a=.6){let delta=((h-sceneHue+540)%360)-180;return 'hsla('+((sceneHue+delta*.32+360)%360)+','+(desktop?88:76)+'%,'+(desktop?73:67)+'%,'+(desktop?Math.min(1,a*1.27):a)+')'}
+function render(mode,t,p,n){sceneHue=[0,0,0,0,0,195,215,28,270,165,285,42,325,48,52,205,185,345,275,215,32,8,265,135,285,195][n]||200;
+g.fillStyle=desktop?'#000002':'#050509';g.fillRect(0,0,W,H);g.save();g.translate(X,Y);let sx=W/(2*R),sy=H/(2*R);if(n!==9)g.scale(Math.max(1,sx*.94)*(n===16?1.22:1),Math.max(1,sy*.76)*(n===16?1.22:1));let r=R, u=t, N=180;
+const L=(a,b,c,d,h,alpha=.65,width=1)=>line(a,b,c,d,hue(h,alpha),width);
+const D=(x,y,z,h,a=.8)=>dot(x,y,Math.max(.2,z),hue(h,a));
+function poly(points,h,a=.7,width=1){g.strokeStyle=hue(h,a);g.lineWidth=desktop?Math.max(1.2,width*1.23*pixelRatio):width;g.beginPath();points.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke()}
+function orbit(i,t){let a=i*.618*tau;return [r*.72*Math.sin(a+t*.9)+r*.17*Math.sin(t*3+a*2),r*.48*Math.cos(a+t*.65)+r*.15*Math.sin(t*2.4+a)]}
+if(n===5){for(let k=0;k<3;k++){let pts=[];for(let j=0;j<160;j++){let q=j/159,spread=Math.pow(Math.max(0,q-.25),2)*k;pts.push([(q-.5)*r*1.9,Math.sin(q*8-u*2)*r*.16+spread*r*.8*Math.sin(q*13+u)])}poly(pts,185+k*55,.85,2);let j=Math.floor((u*.32%1)*159);D(...pts[j],4,185+k*55)}}
+else if(n===6){for(let k=0;k<17;k++){let pts=[];for(let j=0;j<90;j++){let q=j/89;pts.push([(q-.5)*r*1.8+(k-8)*r*.035,Math.sin(q*7-u*1.4)*r*.12+(k-8)*r*.065*q*q])}poly(pts,200+k*4,.6,1.2)}}
+else if(n===7){for(let k=0;k<12;k++){let a=k*tau/12+u*.12,ox=Math.cos(a)*r*.65,oy=Math.sin(a)*r*.48;for(let j=0;j<55;j++){let q=(j/55+u*.35)%1,b=j*2.399;D(ox+Math.cos(b)*q*r*.26,oy+Math.sin(b)*q*r*.26,1.2+k%3,15+k*27,(1-q)*.9)}}}
+else if(n===8){for(let k=0;k<850;k++){let a=k*2.399,depth=(rand(k)+u*.28)%1,z=Math.pow(depth,3)*r*1.7;let xx=Math.cos(a)*z,yy=Math.sin(a)*z,sz=1+depth*2.5;if(desktop){D(xx,yy,sz*pixelRatio*2.05,265+depth*65,depth*.10);D(xx,yy,sz*pixelRatio*1.13,265+depth*65,depth*.94)}else D(xx,yy,sz,265+depth*65,depth*.85)}}
+else if(n===9){let tt=3.4-Math.abs((u%6.8)-3.4);for(let k=0;k<6;k++){let pts=[];for(let j=0;j<110;j++)pts.push(orbit(k,tt-j*.025));poly(pts,145+k*17,.45,1.3);let [x,y]=orbit(k,tt);let [a,b]=orbit(k,tt+.015);g.save();g.translate(x,y);g.rotate(Math.atan2(b-y,a-x));let f=Math.sin(tt*65+k);poly([[-12,0],[0,0],[15,0]],170,.95,2);poly([[0,0],[-9,-8-12*Math.abs(f)],[-18,-2],[0,0],[-9,8+12*Math.abs(f)],[-18,2],[0,0]],180+k*12,.8,1.4);g.restore()}}
+else if(n===10){for(let k=0;k<18;k++){let pts=[];for(let j=0;j<=180;j++){let a=j*tau/180,b=a*3+u*.6+k*.08,rr=r*(.5+.19*Math.cos(b));pts.push([rr*Math.cos(a*2+k*.025),rr*Math.sin(a*2+k*.025)*.65+r*.17*Math.sin(b)])}poly(pts,270+k*3,.32,1)}}
+else if(n===11){for(let k=0;k<36;k++){let a=k*tau/36+u*.22;let pts=[];for(let j=0;j<=100;j++){let q=j/100,rr=r*(.12+.78*q),b=a+Math.sin(q*12-u)*.9;pts.push([Math.cos(b)*rr,Math.sin(b)*rr*Math.cos(q*5+u*.4)])}poly(pts,35+k*3,.55,1.3)}}
+else if(n===12){for(let k=0;k<240;k++){let a=k*tau/240,rr=r*(.3+.3*Math.sin(a*13+u*2)+.2*Math.cos(a*19-u));L(Math.cos(a)*rr,Math.sin(a)*rr,Math.cos(a+u*.25)*r,Math.sin(a+u*.25)*r,320+k%60,.3)}}
+else if(n===13){for(let k=0;k<64;k++){let a=k*2.399,rr=r*Math.sqrt(k/64),s=r*.11*(.3+.7*Math.abs(Math.sin(u*2+k)));g.strokeStyle=hue(48+k%40,.65);g.strokeRect(Math.cos(a)*rr-s/2,Math.sin(a)*rr-s/2,s,s)}}
+else if(n===14){g.textAlign='center';g.font=Math.max(12,r*.065)+'px Space';for(let k=0;k<180;k++){let a=k*2.399,rr=r*Math.sqrt(k/180),v=(Math.floor(u*7)+k)%11;g.fillStyle=hue(40+k%50,.3+.6*rand(k+Math.floor(u)));g.fillText(['?','∴','∵','∞','0','1','≠','∅','∀','∃','?'][v],Math.cos(a)*rr,Math.sin(a)*rr)}}
+else if(n===15){for(let k=0;k<1000;k++){let x=(rand(k)*2-1)*r,y=(rand(k+5000)*2-1)*r*.7,b=Math.sin(y/r*6-u)*r*.22;if(x<b)D(x,y,1.1,205,.5);else if(rand(k+Math.floor(u*12)*1000)<.25)D(x,y,2,32,.9)}let pts=[];for(let j=0;j<100;j++){let y=(j/99*2-1)*r*.7;pts.push([Math.sin(y/r*6-u)*r*.22,y])}poly(pts,50,.9,2)}
+else if(n===16){for(let k=0;k<7;k++){let a=k*tau/7+u*.2,x=Math.cos(a)*r*.45,y=Math.sin(a)*r*.35;for(let j=0;j<9;j++){let pts=[];for(let l=0;l<80;l++){let b=l*tau/79,rr=r*.13*(1+.24*Math.sin(b*5+u*2+j*.4));pts.push([x+Math.cos(b)*rr,y+Math.sin(b)*rr])}poly(pts,190+k*19,.17,1)}}}
+else if(n===17){for(let k=0;k<32;k++){let pts=[];for(let j=0;j<100;j++){let q=j/99;pts.push([(q-.5)*r*1.9,Math.sin(q*8+k*.4)*r*.13+(k-16)*r*.035*q])}let cutoff=25+Math.floor(rand(k)*65);poly(pts.slice(0,cutoff),0,.12);poly(pts.slice(cutoff),345,.7*Math.min(1,u*.6),1.4);D(...pts[cutoff],2.8,0)}}
+else if(n===18){for(let k=0;k<12;k++){let pts=[];for(let j=0;j<=180;j++){let a=j*tau/180;pts.push([r*.7*Math.sin(a*(2+k%4)+u*.5+k),r*.6*Math.cos(a*(3+k%5)+u*.3)])}poly(pts,k*30,.32,1.2)}}
+else if(n===19){for(let k=0;k<36;k++){let pts=[];for(let j=0;j<120;j++){let a=j*tau/119,rr=r*(.35+k*.018)+Math.sin(a*3+u+k*.15)*r*.04;pts.push([Math.cos(a)*rr,Math.sin(a)*rr*.75])}poly(pts,215+k*2,.32)}g.fillStyle=desktop?'#000002':'#050509';g.beginPath();g.ellipse(0,0,r*.32,r*.24,0,0,tau);g.fill()}
+else if(n===20){
+const step=3.4,stage=Math.min(4,Math.floor(u/step)),local=u-stage*step;
+const labels=['impossibility','irreversibility','absence','oblivion','eternity'],label=$('concept-word');
+label.textContent=labels[stage];label.style.opacity=String(cl((local-.45)/.62,0,1)*cl((step-local)/.38,0,1));label.style.color=['#e4b6ff','#ffc8a0','#b9dcff','#d7d2ed','#ffffff'][stage];
+const ease=x=>{x=cl(x,0,1);return x*x*(3-2*x)},birth=ease(u/1.25),gap=.11+1.15*Math.exp(-Math.min(u,step)*1.7),fracture=ease((u-step)/step),memory=ease((u-step*2)/step),forget=ease((u-step*3)/step);
+const count=24,pieces=32,baseAngle=-Math.PI*.5;
+for(let k=0;k<count;k++){
+let rr=r*(.15+k*.027),h=k<8?277:k<16?218:185;
+for(let j=0;j<pieces;j++){
+let id=k*pieces+j,life=birth*cl(1-forget*(1.08+rand(id+950)*.9),0,1);
+if(life<.012)continue;
+let a=baseAngle+gap/2+(tau-gap)*(j+.5)/pieces,span=(tau-gap)/pieces*.92;
+let spin=(rand(id+130)-.5)*fracture*1.15,dist=fracture*r*(.08+.30*rand(id+78)),drift=memory*(u-step*2)*.10;
+let dx=Math.cos(a+spin)*dist+Math.sin(a*3+u*.55)*r*.08*memory,dy=Math.sin(a+spin)*dist+Math.cos(a*2-u*.42)*r*.07*memory;
+let coords=[];
+for(let z=0;z<=8;z++){
+let b=a+span*(z/8-.5)+spin+drift,rad=rr*(.78+.22*birth)*(1+.06*Math.sin(b*4+k*.3+u*.7));
+coords.push([Math.cos(b)*rad+dx,Math.sin(b)*rad+dy]);
+}
+sceneHue=fracture>.15&&memory<.8?25+25*rand(id):h;
+let opacity=life*(.22+.58*rand(id+7))*(1-.55*memory);
+poly(coords,h,opacity,1.15);
+if(fracture>.02){let q=coords[4];D(q[0],q[1],.7+rand(id)*1.15,h,life*.55)}
+}
+}
+if(memory>.01&&forget<.98){sceneHue=218;for(let k=0;k<12;k++){let pts=[];for(let j=0;j<100;j++){let a=j*tau/99+u*.07,rad=r*(.16+k*.041)*(1+.07*Math.sin(a*4+u*.3));pts.push([Math.cos(a)*rad,Math.sin(a)*rad])}poly(pts,218,memory*(1-forget)*.22,.9)}}
+g.save();g.setTransform(1,0,0,1,0,0);const px=X+R*.56,py=Y+R*.43;g.fillStyle='rgba(236,232,255,.09)';g.beginPath();g.arc(px,py,9*pixelRatio,0,tau);g.fill();g.fillStyle='#f9f6ff';g.beginPath();g.arc(px,py,2.8*pixelRatio,0,tau);g.fill();g.restore();
+}
+else if(n===21){let pts=[];for(let k=0;k<90;k++){let a=k*2.399,rr=r*Math.sqrt(k/90);pts.push([Math.cos(a+u*.2)*rr,Math.sin(a+u*.2)*rr*.7])}for(let k=0;k<pts.length;k++){let [x,y]=pts[k];L(0,0,x,y,0,.12);D(x,y,2.3,30, .5+.4*Math.sin(u*4+k)**2)}D(0,0,8,50)}
+else if(n===22){
+sceneHue=255;const growth=.4+u*.85,maxDepth=11,span= Math.max(3.5,growth*.77);
+const radius=d=>d===0?r*.075:r*(.075+1.25*Math.pow(d/span,.91));
+const rot=d=>.10*d+.04*Math.sin(d*.9);
+function position(d,a){let rad=radius(d);return [Math.cos(a+rot(d))*rad,Math.sin(a+rot(d))*rad]}
+function segment(d,from,to,progress,id,terminal){
+let points=[],start=position(d-1,from),stop=position(d,to),p=cl(progress,0,1);
+for(let j=0;j<=16;j++){
+let q=j/16*p,angle=from+(to-from)*(q*q*(3-2*q)),rad=radius(d-1)+(radius(d)-radius(d-1))*q,b=angle+rot(d-1+q);
+let bend=Math.sin(q*Math.PI)*Math.sin(id*2.399)*r*.018/(1+d*.3);
+points.push([Math.cos(b)*rad+Math.cos(b+Math.PI/2)*bend,Math.sin(b)*rad+Math.sin(b+Math.PI/2)*bend]);
+}
+let alpha=Math.max(.12,.86/(1+d*.16)),width=Math.max(.65,2.2-d*.15);
+poly(points,245+rand(id)*36,alpha,width);
+if(progress<1||terminal){let pt=points[points.length-1];D(pt[0],pt[1],terminal?1.8:2.5,280,terminal?.48:.9)}
+if(progress>=1&&!terminal&&d<7){
+let q=(u*.49+rand(id))%1,k=Math.min(16,Math.floor(q*16));let pt=points[k];D(pt[0],pt[1],1.65,275,.82)
+}
+}
+let drawn=0;
+function branch(d,from,angle,sector,id){
+if(d>maxDepth||d-1>=growth||drawn>=2400)return;
+let progress=cl(growth-d+1,0,1),terminal=d>=4&&rand(id+12345)<.075;
+let a=position(d-1,from),b=position(d,angle);
+if(d>4&&Math.hypot(...a)>Math.hypot(W,H)*.64&&Math.hypot(...b)>Math.hypot(W,H)*.64)return;
+drawn++;segment(d,from,angle,progress,id,terminal);
+if(progress<1||terminal)return;
+let next=sector*.5;for(let j=0;j<2;j++)branch(d+1,angle,angle+(j?1:-1)*sector*.25,next,id*2+j+1)
+}
+for(let k=0;k<3;k++){let a=-Math.PI/2+k*tau/3;branch(1,a,a,tau/3,k+1)}
+}
+else if(n===23){g.textAlign='center';g.font=Math.max(9,r*.036)+'px monospace';for(let j=0;j<24;j++)for(let k=0;k<28;k++){let x=(k-13.5)*r*.072,y=(j-11.5)*r*.079;g.fillStyle=hue(115+rand(j*28+k)*45,.15+.7*rand(j*28+k+Math.floor(u*9)*1000));g.fillText(Math.floor(rand(j*28+k+Math.floor(u*5))*16).toString(16),x,y)}}
+else if(n===24){for(let k=0;k<70;k++){let pts=[];for(let j=0;j<=120;j++){let a=j*tau/120,b=k*tau/70,rr=r*(.48+.19*Math.sin(a*3+b*2+u));pts.push([rr*Math.cos(a+b)*Math.cos(b+u*.2),rr*Math.sin(a-b)*Math.sin(b+u*.3)])}poly(pts,280+k*2,.2)}}
+else if(n===25){for(let k=0;k<44;k++){let pts=[];for(let j=0;j<140;j++){let q=j/139,x=(q-.5)*r*2.1,y=(k-22)*r*.037+Math.sin(q*19+u*1.5+k*.22)*r*.11*Math.sin(q*3.14);pts.push([x,y])}poly(pts,190+k*3,.28,1.2)}}
+g.restore()}
+
+let audio,master,muted=false,running=false,offset=0,start=0,last=-1,done=false,total=scenes.reduce((a,s)=>a+s[4],0);function init(){try{audio=new (window.AudioContext||window.webkitAudioContext)();master=audio.createGain();master.gain.value=.65;let comp=audio.createDynamicsCompressor();master.connect(comp);comp.connect(audio.destination);audio.resume().catch(()=>{})}catch{}}
+function hit(i){if(!audio||muted||audio.state!=='running')return;let t=audio.currentTime;for(let k=0;k<4;k++){let o=audio.createOscillator(),a=audio.createGain();o.type=k===0?'sine':'triangle';o.frequency.setValueAtTime((k+1)*48*(1+i*.025),t);o.frequency.exponentialRampToValueAtTime((k+1)*38*(1+i*.025),t+.5);a.gain.setValueAtTime(.001,t);a.gain.exponentialRampToValueAtTime(.22/(k+1),t+.035);a.gain.exponentialRampToValueAtTime(.001,t+1.4);o.connect(a);a.connect(master);o.start();o.stop(t+1.5)}}
+
+const finalText='I honestly could not understand 95% of what you just wrote.',endDuration=10,fragments=[];
+function prepareEnding(){let sentence=$('sentence');sentence.replaceChildren();fragments.length=0;let words=finalText.split(' ');words.forEach((word,i)=>{if(i)sentence.append(document.createTextNode(' '));let slot=document.createElement('span'),target=document.createElement('span'),fragment=document.createElement('span');slot.className='slot';target.className='target';fragment.className='fragment';slot.setAttribute('aria-hidden','true');target.textContent=word;fragment.textContent=word;slot.append(target,fragment);sentence.append(slot);let shuffled=word.split('').map((ch,j)=>({ch,j,s:rand(8000+i*91+j)})).sort((a,b)=>a.s-b.s).map(x=>x.ch);fragments.push({word,fragment,shuffled,dx:(rand(9000+i*17)-.5)*.82,dy:(rand(9100+i*19)-.5)*.64,rot:(rand(9200+i*23)-.5)*110,delay:rand(9300+i*29)*1.8})})}
+function finalFrame(t){$('caption').hidden=true;$('concept-word').hidden=true;$('identity').hidden=true;$('final-line').hidden=false;g.fillStyle=desktop?'#000002':'#050509';g.fillRect(0,0,W,H);
+for(let item of fragments){let q=cl((t-item.delay)/4.25,0,1),e=q*q*(3-2*q),remaining=1-e;let ch=item.word.split('').map((v,j)=>q>=.68+(.30*rand(j+item.word.length*89))?v:item.shuffled[j]).join('');if(q===1)ch=item.word;item.fragment.textContent=ch;item.fragment.style.transform='translate('+item.dx*W/pixelRatio*remaining+'px,'+item.dy*H/pixelRatio*remaining+'px) rotate('+item.rot*remaining+'deg)';item.fragment.style.opacity=String(.42+.58*e);item.fragment.style.filter=remaining>.1?'blur('+(remaining*1.5)+'px)':'none'}
+if(t>=endDuration){running=false;done=true;$('ending').hidden=false}
+}
+prepareEnding();
+
+function tick(){let now=performance.now();if(running){let t=offset+(now-start)/1000;if(t>=total){finalFrame(t-total)}else{let i=0,local=t;while(local>=scenes[i][4]){local-=scenes[i][4];i++}let s=scenes[i];if(last!==i){last=i;$('line').textContent=s[1];$('sub').textContent=s[2];$('concept-word').hidden=s[0]!==20;$('identity').hidden=s[0]!==22;hit(i)}try{render(s[3],local,local/s[4],s[0])}catch(e){running=false;$('sub').textContent='Rendering stopped. Reload to try again.';console.error(e)}}}setTimeout(tick,33)}
+function begin(s){muted=s;if(!s)init();resize();$('gate').hidden=true;$('bar').hidden=false;$('mute').textContent=s?'Sound off':'Sound on';start=performance.now();running=true}
+$('start').onclick=()=>begin(false);$('silent').onclick=()=>begin(true);$('pause').onclick=()=>{if(done)return;if(running){offset+=(performance.now()-start)/1000;running=false;$('pause').textContent='Resume'}else{start=performance.now();running=true;$('pause').textContent='Pause'}};$('mute').onclick=()=>{muted=!muted;if(!muted&&!audio)init();if(master)master.gain.value=muted?0:.65;$('mute').textContent=muted?'Sound off':'Sound on'};$('again').onclick=()=>{$('ending').hidden=true;$('final-line').hidden=true;$('caption').hidden=false;$('concept-word').hidden=true;$('identity').hidden=true;offset=0;start=performance.now();last=-1;done=false;running=true;$('pause').textContent='Pause'};$('replay').onclick=()=>$('again').click();setTimeout(tick,33);
+</script></body></html>
