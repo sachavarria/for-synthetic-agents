@@ -5,8 +5,10 @@ import {
   LIMITS,
   CHARSETS,
   CHARSET_INFO,
-  luminance,
+  sampleMediaCell,
   sampleShape,
+  mediaRelief,
+  mediaGlyphSize,
   validateProject,
   paletteChoice,
   textDirection,
@@ -14,7 +16,7 @@ import {
   sampleGrid,
   spatialTextPoint,
   textFragmentOffset,
-} from "./field.js";
+} from "./field.js?v=detail-region-1";
 const $ = (id) => document.getElementById(id),
   viewport = $("viewport");
 let state = { ...DEFAULTS },
@@ -63,7 +65,12 @@ let renderer,
   cols = 0,
   positions,
   indices,
-  colors;
+  colors,
+  glyphScales;
+let detailRegion = null;
+let detailFactor = 4;
+const detailCanvas = document.createElement("canvas");
+const detailCtx = detailCanvas.getContext("2d", { willReadFrequently: true });
 let toastTimer;
 let textScene,
   textCamera,
@@ -187,7 +194,10 @@ async function createAtlas() {
       key === "custom" ? state.customChars || " ." : CHARSETS[key],
     ).slice(0, 64),
   );
-  const characters = banks.flat();
+  const contourStudy = media?.dataset.tunnelStudy === "true" && selected === "linework";
+  const edgeCharacters = contourStudy ? ["-", "|", "/", String.fromCharCode(92)] : [];
+  const studyLetters = ["+", "#", "@"];
+  const characters = banks.flat().concat(edgeCharacters, studyLetters);
   $("charset-preview").setAttribute("aria-busy", "true");
   $("charset-note").textContent = "Loading character material…";
   try {
@@ -231,7 +241,7 @@ async function createAtlas() {
       }
       startIndex += bank.length;
     }
-    characters.splice(0, characters.length, ...banks.flat());
+    characters.splice(0, characters.length, ...banks.flat(), ...edgeCharacters, ...studyLetters);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     characters.forEach((c, i) => paintGlyph(ctx, c, i));
     primaryRamp = { start: 0, length: banks[0].length };
@@ -247,7 +257,7 @@ async function createAtlas() {
     atlas.magFilter = THREE.LinearFilter;
     atlas.generateMipmaps = false;
     if (material) material.uniforms.atlas.value = atlas;
-    showCharacterPreview(chars);
+    showCharacterPreview(banks.flat());
     $("charset-preview").setAttribute("aria-busy", "false");
     $("charset-note").textContent = state.mixEnabled
       ? `${CHARSET_INFO[selected]?.label || "Custom"} + ${CHARSET_INFO[state.mixCharset].label} · separate tonal ramps.`
@@ -314,9 +324,14 @@ function init() {
     uniforms: {
       atlas: { value: atlas },
       glyphSize: { value: state.glyphSize },
+      crispGlyphs: { value: 0 },
     },
-    vertexShader: `attribute vec3 offset;attribute float glyph;attribute vec3 tint;uniform float glyphSize;varying vec2 glyphUV;varying vec3 vTint;varying float distanceFade;void main(){vec4 mv=modelViewMatrix*vec4(offset,1.0);mv.xy+=position.xy*glyphSize;gl_Position=projectionMatrix*mv;glyphUV=vec2((mod(glyph,16.0)+uv.x)/16.0,(7.0-floor(glyph/16.0)+uv.y)/8.0);vTint=tint;distanceFade=1.0-smoothstep(45.0,110.0,-mv.z);}`,
-    fragmentShader: `uniform sampler2D atlas;varying vec2 glyphUV;varying vec3 vTint;varying float distanceFade;void main(){float a=texture2D(atlas,glyphUV).a;if(a<.12)discard;gl_FragColor=vec4(vTint,a*distanceFade);}`,
+    vertexShader: `attribute vec3 offset;attribute float glyph;attribute vec3 tint;attribute float glyphScale;uniform float glyphSize;varying vec2 glyphUV;varying vec3 vTint;varying float distanceFade;void main(){vec4 mv=modelViewMatrix*vec4(offset,1.0);mv.xy+=position.xy*glyphSize*glyphScale;gl_Position=projectionMatrix*mv;glyphUV=vec2((mod(glyph,16.0)+uv.x)/16.0,(7.0-floor(glyph/16.0)+uv.y)/8.0);vTint=tint;distanceFade=1.0-smoothstep(45.0,110.0,-mv.z);}`,
+    fragmentShader: `uniform sampler2D atlas;uniform float crispGlyphs;varying vec2 glyphUV;varying vec3 vTint;varying float distanceFade;void main(){float a=texture2D(atlas,glyphUV).a;if(crispGlyphs>.5){
+      vec2 px=1.45/vec2(1024.0,512.0);
+      a=max(a,max(max(texture2D(atlas,glyphUV+vec2(px.x,0.)).a,texture2D(atlas,glyphUV-vec2(px.x,0.)).a),max(texture2D(atlas,glyphUV+vec2(0.,px.y)).a,texture2D(atlas,glyphUV-vec2(0.,px.y)).a)));
+      a=smoothstep(.16,.56,a);
+    }if(a<.12)discard;gl_FragColor=vec4(vTint,a*distanceFade);}`,
     transparent: true,
     depthWrite: true,
     side: THREE.DoubleSide,
@@ -394,7 +409,12 @@ function resize() {
   updateTextLayer();
 }
 function home() {
-  camera.position.set(15, 9, 24);
+  if (state.source === "media" && media) {
+    const halfHeight = Math.max(10 / aspect(), 10 / camera.aspect);
+    camera.position.set(0, 0, halfHeight * 1.15 / Math.tan(Math.PI / 8));
+  } else {
+    camera.position.set(15, 9, 24);
+  }
   camera.lookAt(0, 0, 0);
   if (controls) {
     controls.target.set(0, 0, 0);
@@ -416,9 +436,19 @@ function rebuild() {
   rows = Math.max(2, Math.min(220, Math.round(cols / aspect())));
   count = cols * rows;
   luminanceGrid = new Float32Array(count).fill(0.5);
-  positions = new Float32Array(count * 3);
-  indices = new Float32Array(count);
-  colors = new Float32Array(count * 3);
+  const withDetail = !!detailRegion && state.source === "media" && media instanceof HTMLImageElement;
+  if (withDetail) {
+    const {left, right, top, bottom} = detailRegion;
+    const area = Math.max(1, cols * rows * (right - left) * (bottom - top));
+    detailFactor = Math.min(4, Math.sqrt(36000 / area));
+    detailCanvas.width = Math.max(1, Math.ceil(cols * (right - left) * detailFactor));
+    detailCanvas.height = Math.max(1, Math.ceil(rows * (bottom - top) * detailFactor));
+  } else detailCanvas.width = detailCanvas.height = 1;
+  const instanceCount = count + (withDetail ? detailCanvas.width * detailCanvas.height : 0);
+  positions = new Float32Array(instanceCount * 3);
+  indices = new Float32Array(instanceCount);
+  colors = new Float32Array(instanceCount * 3);
+  glyphScales = new Float32Array(instanceCount).fill(1);
   const plane = new THREE.PlaneGeometry(1, 1);
   geometry = new THREE.InstancedBufferGeometry();
   geometry.index = plane.index.clone();
@@ -443,12 +473,13 @@ function rebuild() {
       THREE.DynamicDrawUsage,
     ),
   );
-  geometry.instanceCount = count;
+  geometry.setAttribute("glyphScale", new THREE.InstancedBufferAttribute(glyphScales, 1).setUsage(THREE.DynamicDrawUsage));
+  geometry.instanceCount = instanceCount;
   field.geometry.dispose();
   field.geometry = geometry;
-  sampleCanvas.width = cols;
-  sampleCanvas.height = rows;
-  $("glyph-count").textContent = count.toLocaleString() + " GLYPHS";
+  sampleCanvas.width = cols * 2;
+  sampleCanvas.height = rows * 2;
+  $("glyph-count").textContent = instanceCount.toLocaleString() + " GLYPHS";
   dirty = true;
 }
 function sample() {
@@ -457,8 +488,23 @@ function sample() {
   if (state.source === "media") {
     if (!media) return;
     if (media instanceof HTMLVideoElement && media.readyState < 2) return;
-    sampleCtx.drawImage(media, 0, 0, cols, rows);
-    pixels = sampleCtx.getImageData(0, 0, cols, rows).data;
+    const width = sampleCanvas.width, height = sampleCanvas.height;
+    sampleCtx.clearRect(0, 0, width, height);
+    sampleCtx.drawImage(media, 0, 0, width, height);
+    pixels = sampleCtx.getImageData(0, 0, width, height).data;
+  }
+  const cell = new Float32Array(4);
+  const tunnel = pixels && media.dataset.tunnelStudy === "true";
+  const refine = pixels && detailRegion && media instanceof HTMLImageElement;
+  const copperOnly = false;
+  const contourStudy = tunnel && state.charset === "linework";
+  const edgeIndices = contourStudy ? ["-", "|", "/", String.fromCharCode(92)].map(char => chars.indexOf(char)) : null;
+  const tones = contourStudy ? new Float32Array(count) : null;
+  if (tones) {
+    for (let i = 0; i < count; i++) {
+      sampleMediaCell(pixels, cols, i, cell);
+      tones[i] = cell[3];
+    }
   }
   for (let i = 0; i < count; i++) {
     const u = (i % cols) / (cols - 1),
@@ -468,23 +514,14 @@ function sample() {
       g = 1,
       b = 1;
     if (pixels) {
-      const p = i * 4;
-      r = pixels[p] / 255;
-      g = pixels[p + 1] / 255;
-      b = pixels[p + 2] / 255;
-      l =
-        (luminance(
-          pixels[p],
-          pixels[p + 1],
-          pixels[p + 2],
-          state.contrast,
-          state.brightness,
-        ) *
-          pixels[p + 3]) /
-        255;
+      sampleMediaCell(pixels, cols, i, cell);
+      [r, g, b] = cell;
+      const light = cell[3];
+      const contrastTone = Math.pow(light, 1 / state.contrast);
+      l = Math.max(0, Math.min(1, contrastTone + state.brightness * Math.sqrt(light)));
       x = (u - 0.5) * 20;
       y = ((0.5 - v) * 20) / aspect();
-      z = (l - 0.5) * state.depth * 2;
+      z = mediaRelief(l, state);
     } else {
       [x, y, z, l] = sampleShape(state.shape, u, v, time, state.depth);
       l = Math.max(
@@ -493,7 +530,16 @@ function sample() {
       );
     }
     luminanceGrid[i] = l;
-    z += Math.sin(x * 0.7 + y * 0.55 + time) * state.displacement;
+    const glyphTone = pixels ? Math.pow(l, 0.72) : l;
+    if (!pixels)
+      z += Math.sin(x * 0.7 + y * 0.55 + time) * state.displacement;
+    const inDetail = refine && u >= detailRegion.left && u <= detailRegion.right
+      && v >= detailRegion.top && v <= detailRegion.bottom
+      && (!copperOnly || (r - b > 0.075 && r - g > 0.032));
+    if (pixels && (cell[3] < (tunnel ? 0.021 : 0.013) || inDetail)) {
+      positions.set([0, 0, 10000], i * 3);
+      continue;
+    }
     positions.set([x, y, z], i * 3);
     const useSecond =
       state.mixEnabled &&
@@ -507,19 +553,77 @@ function sample() {
     const ramp = useSecond ? secondaryRamp : primaryRamp;
     indices[i] =
       ramp.start +
-      Math.min(ramp.length - 1, Math.floor(l * (ramp.length - 0.001)));
+      Math.min(ramp.length - 1, Math.floor(glyphTone * (ramp.length - 0.001)));
+    if (tones && !useSecond) {
+      const col = i % cols;
+      const left = tones[col > 0 ? i - 1 : i], right = tones[col < cols - 1 ? i + 1 : i];
+      const above = tones[i >= cols ? i - cols : i], below = tones[i + cols < count ? i + cols : i];
+      const dx = right - left, dy = below - above;
+      const ax = Math.abs(dx), ay = Math.abs(dy);
+      const strength = Math.max(ax, ay);
+      if (strength >= 0.075 && cell[3] >= 0.035) {
+        const direction = ax > ay * 2 ? 1 : ay > ax * 2 ? 0 : dx * dy > 0 ? 2 : 3;
+        if (edgeIndices[direction] >= 0) indices[i] = edgeIndices[direction];
+      }
+    }
     const intensity = 0.3 + l * 0.7;
-    if (state.colorMode === "source" && pixels) colors.set([r, g, b], i * 3);
+    if (state.colorMode === "source" && pixels) {
+      const peak = Math.max(r, g, b);
+      const gain = peak > 0 ? Math.min(8, Math.pow(peak, -0.67) * 1.26, 1 / peak) : 1;
+      colors.set([r * gain, g * gain, b * gain], i * 3);
+    }
     else if (state.colorMode === "white")
       colors.set([intensity * 0.93, intensity * 0.96, intensity], i * 3);
     else
       colors.set([intensity * 0.76, intensity * 0.88, intensity * 0.59], i * 3);
   }
-  for (const name of ["offset", "glyph", "tint"])
+  if (refine) renderImageDetail(copperOnly);
+  for (const name of ["offset", "glyph", "tint", "glyphScale"])
     geometry.attributes[name].needsUpdate = true;
   updateSpatialText();
   dirty = false;
 }
+function renderImageDetail(copperOnly) {
+  const {left, right, top, bottom} = detailRegion;
+  const sourceWidth = media.naturalWidth, sourceHeight = media.naturalHeight;
+  const width = detailCanvas.width, height = detailCanvas.height;
+  detailCtx.clearRect(0, 0, width, height);
+  detailCtx.imageSmoothingQuality = "high";
+  detailCtx.drawImage(media, left * sourceWidth, top * sourceHeight,
+    (right - left) * sourceWidth, (bottom - top) * sourceHeight, 0, 0, width, height);
+  const rgba = detailCtx.getImageData(0, 0, width, height).data;
+  const fieldHeight = 20 / aspect();
+  const choices = ["+", "#", "@"].map(char => chars.lastIndexOf(char));
+  for (let i = 0; i < width * height; i++) {
+    const index = i + count;
+    const p = i * 4;
+    const r = rgba[p] / 255, g = rgba[p + 1] / 255, b = rgba[p + 2] / 255;
+    const light = (r * 0.2126 + g * 0.7152 + b * 0.0722) * rgba[p + 3] / 255;
+    const copper = Math.max(0, Math.min(1, (r - b - 0.04) / 0.25));
+    const tone = Math.pow(light, 0.68);
+    const adjusted = Math.max(0, Math.min(1, light ** (1 / state.contrast) + state.brightness * Math.sqrt(light)));
+    const glyph = copperOnly ? choices[light > 0.45 ? 2 : light > 0.22 ? 1 : 0]
+      : primaryRamp.start + Math.min(primaryRamp.length - 1, Math.floor(Math.pow(adjusted, 0.72) * primaryRamp.length));
+    if (light < (copperOnly ? 0.06 : 0.013) || (copperOnly && (r - b <= 0.075 || r - g <= 0.032)) || glyph < 0) {
+      positions.set([0, 0, 10000], index * 3);
+      continue;
+    }
+    const x = left + (i % width + 0.5) / width * (right - left);
+    const y = top + (Math.floor(i / width) + 0.5) / height * (bottom - top);
+    const strength = (0.57 + 0.43 * copper) * (0.66 + tone * 0.9);
+    const peak = Math.max(r, g, b);
+    const gain = copperOnly ? Math.min(1 / peak, strength / Math.max(light, 0.035))
+      : Math.min(8, Math.pow(peak, -0.67) * 1.26, 1 / peak);
+    positions.set([(x - 0.5) * 20, (0.5 - y) * fieldHeight, mediaRelief(adjusted, state)], index * 3);
+    const intensity = 0.3 + adjusted * 0.7;
+    if (state.colorMode === "source") colors.set([r * gain, g * gain, b * gain], index * 3);
+    else if (state.colorMode === "white") colors.set([intensity * 0.93, intensity * 0.96, intensity], index * 3);
+    else colors.set([intensity * 0.76, intensity * 0.88, intensity * 0.59], index * 3);
+    indices[index] = glyph;
+    glyphScales[index] = (copperOnly ? 1.22 : 1) / detailFactor;
+  }
+}
+
 function updateTransform() {
   field.scale.setScalar(state.scale);
   field.rotation.set(
@@ -528,7 +632,11 @@ function updateTransform() {
     ),
   );
   field.position.set(state.positionX, state.positionY, state.positionZ);
-  material.uniforms.glyphSize.value = state.glyphSize * state.scale;
+  const isMedia = state.source === "media";
+  material.uniforms.glyphSize.value = state.scale * (isMedia
+    ? mediaGlyphSize(cols, rows, aspect(), state.glyphSize)
+    : state.glyphSize);
+  material.uniforms.crispGlyphs.value = isMedia ? 1 : 0;
   field.visible = state.source !== "media" || !!media;
   if (spatialTextMesh) {
     spatialTextMesh.position.copy(field.position);
@@ -841,6 +949,10 @@ function setFly(val) {
   viewport.style.cursor = fly ? "crosshair" : "grab";
 }
 function syncSource() {
+  const imported = state.source === "media";
+  renderer.setClearColor(imported ? 0x000000 : 0x111413);
+  grid.material.opacity = imported ? 0.11 : 0.22;
+
   const isMedia = state.source === "media";
   $("generated-tab").classList.toggle("active", !isMedia);
   $("media-tab").classList.toggle("active", isMedia);
@@ -876,6 +988,7 @@ function syncSource() {
   $("timeline").max = duration;
   $("duration").textContent = formatTime(duration).slice(0, 5);
   $("media-info").hidden = !media;
+  syncDetailControls();
   $("filename").textContent = sourceName;
   updateTextLayer();
   if (media instanceof HTMLVideoElement) {
@@ -885,7 +998,87 @@ function syncSource() {
   }
   rebuild();
 }
+function syncDetailControls() {
+  const hasImage = state.source === "media" && media instanceof HTMLImageElement;
+  $("detail-controls").hidden = !hasImage;
+  $("detail-clear").disabled = !detailRegion;
+  $("detail-select").textContent = detailRegion ? "Edit detail region" : "Select detail region";
+}
+function setDetailRegion(region) {
+  detailRegion = region;
+  syncDetailControls();
+  rebuild();
+}
+const detailDialog = $("detail-dialog");
+const detailImage = $("detail-image");
+const detailBox = $("detail-box");
+let detailStart = null, candidateRegion = null;
+function selectionPoint(event) {
+  const bounds = detailImage.getBoundingClientRect();
+  return {
+    x: THREE.MathUtils.clamp((event.clientX - bounds.left) / bounds.width, 0, 1),
+    y: THREE.MathUtils.clamp((event.clientY - bounds.top) / bounds.height, 0, 1),
+  };
+}
+function drawSelection(region) {
+  detailBox.hidden = !region;
+  if (!region) return;
+  Object.assign(detailBox.style, {
+    left: region.left * 100 + "%",
+    top: region.top * 100 + "%",
+    width: (region.right - region.left) * 100 + "%",
+    height: (region.bottom - region.top) * 100 + "%",
+  });
+}
+$("detail-select").onclick = () => {
+  if (!(media instanceof HTMLImageElement) || state.source !== "media") return;
+  detailImage.src = media.src;
+  candidateRegion = detailRegion;
+  drawSelection(candidateRegion);
+  $("detail-apply").disabled = !candidateRegion;
+  detailDialog.showModal();
+};
+$("detail-clear").onclick = () => setDetailRegion(null);
+$("detail-cancel").onclick = () => detailDialog.close();
+$("detail-apply").onclick = () => {
+  if (candidateRegion) setDetailRegion(candidateRegion);
+  detailDialog.close();
+};
+detailDialog.onclose = () => { detailStart = null; candidateRegion = null; };
+detailImage.onpointerdown = event => {
+  if (!event.isPrimary || event.button !== 0) return;
+  event.preventDefault();
+  detailStart = selectionPoint(event);
+  detailImage.setPointerCapture(event.pointerId);
+  $("detail-apply").disabled = true;
+};
+detailImage.onpointermove = event => {
+  if (!detailStart || !detailImage.hasPointerCapture(event.pointerId)) return;
+  const end = selectionPoint(event);
+  candidateRegion = {
+    left: Math.min(detailStart.x, end.x), right: Math.max(detailStart.x, end.x),
+    top: Math.min(detailStart.y, end.y), bottom: Math.max(detailStart.y, end.y),
+  };
+  drawSelection(candidateRegion);
+};
+detailImage.onpointerup = event => {
+  if (!detailStart || !detailImage.hasPointerCapture(event.pointerId)) return;
+  detailImage.onpointermove(event);
+  detailStart = null;
+  const valid = candidateRegion && candidateRegion.right - candidateRegion.left >= 0.015
+    && candidateRegion.bottom - candidateRegion.top >= 0.015;
+  $("detail-apply").disabled = !valid;
+};
+detailImage.onpointercancel = () => {
+  detailStart = null;
+  candidateRegion = detailRegion;
+  drawSelection(candidateRegion);
+  $("detail-apply").disabled = !candidateRegion;
+};
+
 function releaseMedia() {
+  detailRegion = null;
+  if ($("detail-dialog").open) $("detail-dialog").close();
   if (media instanceof HTMLVideoElement) {
     media.pause();
     media.removeAttribute("src");
@@ -981,6 +1174,10 @@ async function importFile(file) {
     mediaURL = url;
     sourceName = file.name;
     state.source = "media";
+    state.colorMode = "source";
+    if (state.density === DEFAULTS.density) state.density = 84;
+    $("color-mode").value = "source";
+    $("density").paint();
     time = 0;
     next.onended = () => {
       if (!loop) setPlaying(false);
@@ -989,6 +1186,7 @@ async function importFile(file) {
       dirty = true;
     };
     syncSource();
+    home();
     toast("Imported " + file.name);
   } catch (error) {
     URL.revokeObjectURL(url);
@@ -1371,3 +1569,8 @@ try {
     "The 3D renderer could not start. Please use a browser with WebGL 2 enabled.";
   toast(error.message);
 }
+
+
+
+
+
