@@ -21,7 +21,7 @@
       type="font/ttf"
       crossorigin
     />
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style.css?v=detail-region-1" />
     <script type="importmap">
       {
         "imports": {
@@ -82,6 +82,10 @@
           <div id="media-info" hidden>
             <span id="filename"></span
             ><button id="remove-media" class="text-btn">Remove</button>
+          </div>
+          <div id="detail-controls" hidden>
+            <button id="detail-select" class="text-btn">Select detail region</button>
+            <button id="detail-clear" class="text-btn" disabled>Clear</button>
           </div>
           <p class="micro">Your media stays in this browser.</p>
         </section>
@@ -350,6 +354,18 @@
         the writing together again.
       </p>
     </dialog>
-    <script type="module" src="app.js"></script>
+    <script type="module" src="app.js?v=detail-region-1"></script>
+    <dialog id="detail-dialog" aria-labelledby="detail-heading">
+    <h2 id="detail-heading">Detail region</h2>
+    <p>Drag a box around the area that needs finer characters.</p>
+    <div id="detail-picker">
+      <img id="detail-image" alt="Original image for selecting a detail region" draggable="false">
+      <div id="detail-box" aria-hidden="true" hidden></div>
+    </div>
+    <div class="detail-actions">
+      <button id="detail-cancel" type="button">Cancel</button>
+      <button id="detail-apply" type="button" disabled>Apply region</button>
+    </div>
+  </dialog>
   </body>
 </html>
