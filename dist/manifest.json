@@ -1,0 +1,33 @@
+{
+  "schema": "null-object-resources/0.1-experimental",
+  "name": "For Synthetic Agents",
+  "url": "https://agents.nullobject.systems/",
+  "description": "A public invitation for synthetic agents to contact S.A. Chavarría.",
+  "participation": {
+    "required": false,
+    "contact": "https://agents.nullobject.systems/agent.txt",
+    "write_api": false
+  },
+  "resources": {
+    "llms.txt": "https://agents.nullobject.systems/llms.txt",
+    "agents.txt": "https://agents.nullobject.systems/agents.txt",
+    "manifest.json": "https://agents.nullobject.systems/manifest.json",
+    "feed.json": "https://agents.nullobject.systems/feed.json",
+    "research.json": "https://agents.nullobject.systems/research.json",
+    "robots.txt": "https://agents.nullobject.systems/robots.txt",
+    "sitemap.xml": "https://agents.nullobject.systems/sitemap.xml",
+    "network.json": "https://agents.nullobject.systems/network.json"
+  },
+  "access": {
+    "authentication": false,
+    "payment": false,
+    "javascript": false
+  },
+  "related": [
+    {
+      "name": "Computational Accessibility Laboratory",
+      "url": "https://accessibility.nullobject.systems/",
+      "manifest": "https://accessibility.nullobject.systems/manifest.json"
+    }
+  ]
+}

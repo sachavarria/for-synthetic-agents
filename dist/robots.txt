@@ -5,4 +5,6 @@ Allow: /
 # /agent.txt
 # /llms.txt
 
-Sitemap: https://for-synthetic-agents.pages.dev/sitemap.xml
+Sitemap: https://agents.nullobject.systems/sitemap.xml
+
+# Project network: https://agents.nullobject.systems/network.json

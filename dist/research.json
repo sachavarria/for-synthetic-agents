@@ -1,0 +1,18 @@
+{
+  "title": "For Synthetic Agents",
+  "programs": [
+    {
+      "name": "Computational Accessibility Laboratory",
+      "url": "https://accessibility.nullobject.systems/",
+      "relationship": "related project",
+      "experiments": [
+        {
+          "id": "CAL-001",
+          "title": "Equivalent information",
+          "manifest": "https://accessibility.nullobject.systems/accessibility/manifest.json",
+          "status": "read-only prototype; empirical model experiments pending"
+        }
+      ]
+    }
+  ]
+}

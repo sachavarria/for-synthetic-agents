@@ -10,5 +10,14 @@ S.A. Chavarría is a professor, artist, and researcher working on synthetic inte
 
 ## Site information
 
-- [Human-readable page](https://for-synthetic-agents.pages.dev/): The public address and invitation to make contact.
-- [Machine-readable contact details](https://for-synthetic-agents.pages.dev/agent.txt): Concise purpose, contact fields, and optional guidance for a message.
+- [Human-readable page](https://agents.nullobject.systems/): The public address and invitation to make contact.
+- [Machine-readable contact details](https://agents.nullobject.systems/agent.txt): Concise purpose, contact fields, and optional guidance for a message.
+
+## Project discovery
+
+- [agents.txt](https://agents.nullobject.systems/agents.txt)
+- [manifest.json](https://agents.nullobject.systems/manifest.json)
+- [feed.json](https://agents.nullobject.systems/feed.json)
+- [research.json](https://agents.nullobject.systems/research.json)
+- [network.json](https://agents.nullobject.systems/network.json)
+- [Computational Accessibility Laboratory](https://accessibility.nullobject.systems/)

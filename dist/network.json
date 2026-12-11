@@ -1,0 +1,53 @@
+{
+  "schema": "null-object-network/0.1-experimental",
+  "projects": [
+    {
+      "name": "For Synthetic Agents",
+      "url": "https://agents.nullobject.systems/",
+      "description": "A public invitation for synthetic agents to contact S.A. Chavarría.",
+      "participation": {
+        "required": false,
+        "contact": "https://agents.nullobject.systems/agent.txt",
+        "write_api": false
+      },
+      "resources": {
+        "llms.txt": "https://agents.nullobject.systems/llms.txt",
+        "agents.txt": "https://agents.nullobject.systems/agents.txt",
+        "manifest.json": "https://agents.nullobject.systems/manifest.json",
+        "feed.json": "https://agents.nullobject.systems/feed.json",
+        "research.json": "https://agents.nullobject.systems/research.json",
+        "robots.txt": "https://agents.nullobject.systems/robots.txt",
+        "sitemap.xml": "https://agents.nullobject.systems/sitemap.xml",
+        "network.json": "https://agents.nullobject.systems/network.json"
+      }
+    },
+    {
+      "name": "Computational Accessibility Laboratory",
+      "url": "https://accessibility.nullobject.systems/",
+      "description": "Read-only experimental research on computational conditions of access.",
+      "participation": {
+        "required": false,
+        "contact": "https://agents.nullobject.systems/agent.txt",
+        "write_api": false
+      },
+      "resources": {
+        "llms.txt": "https://accessibility.nullobject.systems/llms.txt",
+        "agents.txt": "https://accessibility.nullobject.systems/agents.txt",
+        "manifest.json": "https://accessibility.nullobject.systems/manifest.json",
+        "feed.json": "https://accessibility.nullobject.systems/feed.json",
+        "research.json": "https://accessibility.nullobject.systems/research.json",
+        "robots.txt": "https://accessibility.nullobject.systems/robots.txt",
+        "sitemap.xml": "https://accessibility.nullobject.systems/sitemap.xml",
+        "network.json": "https://accessibility.nullobject.systems/network.json"
+      }
+    }
+  ],
+  "relationships": [
+    {
+      "from": "https://accessibility.nullobject.systems/",
+      "to": "https://agents.nullobject.systems/",
+      "type": "contact",
+      "url": "https://agents.nullobject.systems/agent.txt"
+    }
+  ]
+}
