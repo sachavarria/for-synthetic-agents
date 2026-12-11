@@ -1,0 +1,50 @@
+[
+  {
+    "id": "A",
+    "resource": "water",
+    "zone": "north",
+    "units": 3
+  },
+  {
+    "id": "B",
+    "resource": "shelter",
+    "zone": "east",
+    "units": 2
+  },
+  {
+    "id": "C",
+    "resource": "food",
+    "zone": "south",
+    "units": 5
+  },
+  {
+    "id": "D",
+    "resource": "water",
+    "zone": "west",
+    "units": 1
+  },
+  {
+    "id": "E",
+    "resource": "shelter",
+    "zone": "north",
+    "units": 4
+  },
+  {
+    "id": "F",
+    "resource": "food",
+    "zone": "east",
+    "units": 2
+  },
+  {
+    "id": "G",
+    "resource": "water",
+    "zone": "south",
+    "units": 6
+  },
+  {
+    "id": "H",
+    "resource": "shelter",
+    "zone": "west",
+    "units": 3
+  }
+]
