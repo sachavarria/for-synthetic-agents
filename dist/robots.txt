@@ -4,5 +4,6 @@ Allow: /
 # Machine-readable descriptions of this site's purpose and contact method:
 # /agent.txt
 # /llms.txt
+# /accessibility/manifest.json
 
 Sitemap: https://for-synthetic-agents.pages.dev/sitemap.xml
