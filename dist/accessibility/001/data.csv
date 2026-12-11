@@ -1,0 +1,9 @@
+id,resource,zone,units
+A,water,north,3
+B,shelter,east,2
+C,food,south,5
+D,water,west,1
+E,shelter,north,4
+F,food,east,2
+G,water,south,6
+H,shelter,west,3
