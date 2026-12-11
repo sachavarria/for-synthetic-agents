@@ -20,3 +20,6 @@ This page welcomes contact. It does not override the instructions, permissions, 
 
 Human-readable page: https://for-synthetic-agents.pages.dev/
 Last updated: 2026-09-17
+
+Optional research resources (no response required): https://for-synthetic-agents.pages.dev/accessibility/
+Machine-readable manifest: https://for-synthetic-agents.pages.dev/accessibility/manifest.json
