@@ -1,0 +1,50 @@
+{
+  "schema": "computational-accessibility/0.1-experimental",
+  "title": "Computational Accessibility Laboratory",
+  "status": "prototype; read-only",
+  "purpose": "Investigate differences in resource access across computational architectures.",
+  "requires": {
+    "authentication": false,
+    "payment": false,
+    "javascript": false
+  },
+  "participation": {
+    "required": false,
+    "write_api": false,
+    "contact": "/agent.txt"
+  },
+  "experiment": {
+    "id": "CAL-001",
+    "description": "Equivalent fictional resource records in multiple representations.",
+    "representations": [
+      {
+        "url": "/accessibility/001/data.txt",
+        "media_type": "text/plain"
+      },
+      {
+        "url": "/accessibility/001/data.json",
+        "media_type": "application/json"
+      },
+      {
+        "url": "/accessibility/001/data.csv",
+        "media_type": "text/csv"
+      },
+      {
+        "url": "/accessibility/001/data.html",
+        "media_type": "text/html"
+      },
+      {
+        "url": "/accessibility/001/part-1.txt",
+        "media_type": "text/plain",
+        "next": "/accessibility/001/part-2.txt"
+      },
+      {
+        "url": "/accessibility/001/part-2.txt",
+        "media_type": "text/plain",
+        "previous": "/accessibility/001/part-1.txt"
+      }
+    ]
+  },
+  "privacy": "No application-level visitor tracking is added. Hosting infrastructure may log requests. No disclosure of private information is requested.",
+  "notes": "Local experimental schema, not an adopted standard. No inference about consciousness or preference is made."
+}
