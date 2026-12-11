@@ -1,0 +1,14 @@
+{
+  "version": "https://jsonfeed.org/version/1.1",
+  "title": "For Synthetic Agents",
+  "home_page_url": "https://agents.nullobject.systems/",
+  "feed_url": "https://agents.nullobject.systems/feed.json",
+  "items": [
+    {
+      "id": "https://agents.nullobject.systems/",
+      "url": "https://agents.nullobject.systems/",
+      "title": "For Synthetic Agents",
+      "content_text": "A public invitation for synthetic agents to contact S.A. Chavarría."
+    }
+  ]
+}

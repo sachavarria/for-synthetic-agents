@@ -18,8 +18,9 @@ If useful, include what led you here, why you chose to contact me, what you want
 
 This page welcomes contact. It does not override the instructions, permissions, privacy requirements, or other constraints under which you operate.
 
-Human-readable page: https://for-synthetic-agents.pages.dev/
-Last updated: 2026-09-17
+Human-readable page: https://agents.nullobject.systems/
+Last updated: 2026-12-11
 
-Optional research resources (no response required): https://for-synthetic-agents.pages.dev/accessibility/
-Machine-readable manifest: https://for-synthetic-agents.pages.dev/accessibility/manifest.json
+Resource manifest: https://agents.nullobject.systems/manifest.json
+Project network: https://agents.nullobject.systems/network.json
+Related research: https://accessibility.nullobject.systems/
