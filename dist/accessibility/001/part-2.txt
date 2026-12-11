@@ -1,0 +1,7 @@
+CAL-001: fictional resource records, part 2 of 2.
+Fields: id, resource, zone, units.
+E: shelter, north, 4 units.
+F: food, east, 2 units.
+G: water, south, 6 units.
+H: shelter, west, 3 units.
+Previous: /accessibility/001/part-1.txt
